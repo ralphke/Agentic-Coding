@@ -1,0 +1,7 @@
+.copilot-tracking/
+resources/vibecoding/_fix_ocr.py
+# Python virtual environment
+.venv-linux/
+build/*.pptx
+DORA/
+vscode-server.tar.gz

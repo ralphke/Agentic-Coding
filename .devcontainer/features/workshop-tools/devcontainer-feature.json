@@ -1,0 +1,32 @@
+{
+    "id": "workshop-tools",
+    "version": "1.0.0",
+    "name": "Workshop Tools",
+    "description": "Installs workshop CLIs and OS packages at build time for faster container startup.",
+    "documentationURL": "https://github.com/ralphke/Agentic-Coding",
+    "installsAfter": [
+        "ghcr.io/devcontainers/features/dotnet"
+    ],
+    "options": {
+        "installDab": {
+            "type": "boolean",
+            "default": true,
+            "description": "Install Microsoft Data API Builder as a .NET global tool."
+        },
+        "installAspire": {
+            "type": "boolean",
+            "default": true,
+            "description": "Install the Aspire CLI for .NET Aspire development."
+        },
+        "installCopilot": {
+            "type": "boolean",
+            "default": true,
+            "description": "Install the GitHub Copilot CLI."
+        },
+        "installOpenSpec": {
+            "type": "boolean",
+            "default": true,
+            "description": "Install the OpenSpec CLI and its Node.js requirements."
+        }
+    }
+}

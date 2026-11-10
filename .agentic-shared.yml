@@ -1,0 +1,20 @@
+source:
+  repository: ralphke/agentic-shared
+  store_id: agentic-shared
+  version: v1.2.1
+assets:
+  agents: managed
+  skills: extended
+  prompts: extended
+  instructions: extended
+  workflows: managed
+  issue_templates: extended
+  specs: local
+protected_paths:
+- .github/agents/local/**
+- .github/skills/local/**
+- .github/prompts/local/**
+- .github/instructions/local/**
+- openspec/changes/**
+- .github/workflows/agentic-shared-sync.yml
+- .github/workflows/sdlc-orchestrator.yml
