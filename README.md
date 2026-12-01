@@ -271,7 +271,8 @@ it does not require a backend, Node project, database, or OpenSpec change.
 1. Open the repository in the Agents application.
 2. Trust the workspace if prompted.
 3. Open [Lab 01](lab/01-beginner/01-copilot-foundations.md).
-4. Ask Copilot to create `src/hello-copilot.html` using the suggested prompt.
+4. Ask Copilot to create `src/workshop-progress.html` using the suggested
+   prompt.
 5. Review the generated diff before accepting it.
 6. From the repository root, serve the static page:
 
@@ -281,10 +282,11 @@ it does not require a backend, Node project, database, or OpenSpec change.
 
    On a native Windows installation, use `py -3.14` instead of `python3.14`.
 
-7. Open `http://localhost:8000/hello-copilot.html`.
+7. Open `http://localhost:8000/workshop-progress.html`.
    - In Codespaces, open port `8000` from the **Ports** tab if VS Code does not
      offer to open it automatically.
-8. Confirm the heading, paragraph, and interactive button or link are visible.
+8. Confirm the progress summary, milestone controls, status text, and evidence
+   table are visible.
 9. Stop the server with `Ctrl+C`.
 
 If port 8000 is already occupied, choose another port consistently in the
@@ -295,14 +297,17 @@ command and browser URL.
 - Build practical Copilot habits for everyday coding.
 - Move from prompt quality and pair programming to agentic workflows.
 - Use tests and review loops to validate generated changes.
-- End with an automated issue-to-Copilot flow where tasks can be handled
-  autonomously.
+- End with evidence-based issue-to-PR automation and the stage-gated Software
+  Fabric lifecycle.
 
 Workshop tracks:
 
-- **Beginner:** prompt crafting, chat context, and safe code generation.
-- **Intermediate:** tests, refactoring, review loops, and spec-driven work.
-- **Advanced:** CI/CD and autonomous issue handling.
+- **Beginner:** prompt crafting, accessible visual feedback, and evidence.
+- **Intermediate:** tests, refactoring, OpenSpec CLI planning, apply, and
+  validation.
+- **Advanced:** evidence-based issue routing, persona handoffs, CI, quality
+  gates, and deployment/operations evidence. The CI/CD bridge lab is optional
+  for experienced participants who pass its evidence-readiness checkpoint.
 
 See the [workshop roadmap](doc/workshop-roadmap.md) and
 [participant setup guide](doc/setup.md).
@@ -375,9 +380,9 @@ flowchart LR
 ## OpenSpec CLI
 
 This repository is already initialized as an OpenSpec project. The OpenSpec
-CLI is the authoritative interface for inspecting, validating, applying, and
-archiving changes. Repository command skills are adapters that call the CLI
-workflow; they are not a replacement for it.
+CLI is the authoritative participant-facing interface for inspecting,
+validating, applying, and archiving changes. Repository command skills are
+internal adapters; workshop exercises teach the direct CLI workflow.
 
 Verify the existing checkout:
 
@@ -403,7 +408,7 @@ Use the CLI to inspect and apply a change:
 
 ```bash
 openspec status --change <slug> --json
-openspec show --change <slug> --json
+openspec show <slug> --type change --json
 openspec instructions proposal --change <slug> --json
 openspec instructions apply --change <slug> --json
 openspec validate
@@ -411,13 +416,8 @@ openspec archive <slug> --json -y
 ```
 
 Only archive after the repository's planning, test, security, review, and
-operational gates pass. The repository skills provide higher-level workflows:
-
-- `openspec-propose`
-- `openspec-apply-change`
-- `openspec-verify-change`
-- `openspec-sync-specs`
-- `openspec-archive-change`
+operational gates pass. Higher-level skills may use the same state, but they do
+not replace CLI-controlled readiness or acceptance.
 
 See [OpenSpec workflow
 instructions](.github/instructions/openspec-workflow.instructions.md) for the

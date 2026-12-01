@@ -67,7 +67,7 @@ Start with these documents:
 - `doc/setup.md`
 - `doc/environments.md`
 - `doc/workshop-roadmap.md`
-- `lab/beginner/01-copilot-foundations.md`
+- `lab/01-beginner/01-copilot-foundations.md`
 
 ## What are the workshop tracks?
 
@@ -99,9 +99,16 @@ Here, **agentic** means working with Copilot as an implementation partner that c
 
 ## What is OpenSPEC and why does it matter to participants?
 
-OpenSPEC is the structured specification model used in this repository’s advanced workflows. It helps define work through artifacts such as proposals, designs, and task lists so both humans and agents can work from shared context.
+OpenSpec is the structured specification model used throughout the
+intermediate and advanced workshop. It helps define work through proposals,
+delta specs, designs, and task lists so humans and agents share durable
+acceptance criteria.
 
-The OpenSpec CLI is the operational entry point. Use `openspec context --json` to resolve the active root, `openspec list --json` to inspect changes, and the repository command skills under `.github/skills/` to propose, apply, verify, sync, and archive changes.
+The OpenSpec CLI is the learner-facing operational entry point. Use
+`openspec context --json`, `openspec list --json`, `openspec status`,
+`openspec instructions`, and `openspec validate` to discover and verify each
+step. Agent skills can assist internally, but they do not replace CLI state or
+the returned instructions.
 
 ## How is work organized in the repository?
 
@@ -111,8 +118,9 @@ The main structure is:
 - `.github/workflows` — automation and CI
 - `doc` — setup and workshop guidance
 - `lab` — participant exercises by level
-- `spec` — specifications and OpenSPEC artifacts
-- `src` / `test` — exercise code and validation assets
+- `openspec` — source-of-truth specs and in-flight changes
+- `spec` — legacy reference templates, not the participant workflow
+- `src` / `tests` — exercise code and validation assets
 
 ---
 
@@ -151,10 +159,11 @@ In-flight and spec-driven changes are organized under `openspec/`, including pat
 Common entry points include:
 
 - creating an issue from the idea capture template
-- starting with the `software-fabric-kickoff` command skill
-- using the `openspec-propose` command skill to create planning artifacts
-- using the `openspec-apply-change` command skill to implement tasks
-- using the `openspec-verify-change` command skill to validate the change
+- running `openspec new change "<slug>"`
+- using `openspec instructions proposal`, `specs`, `design`, and `tasks` to
+  create the planning set
+- using `openspec instructions apply` after explicit planning acceptance
+- running `openspec validate` before a handoff
 - using `openspec archive` only after all quality gates pass
 
 ## How is automation triggered?

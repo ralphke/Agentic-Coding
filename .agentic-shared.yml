@@ -16,5 +16,6 @@ protected_paths:
 - .github/prompts/local/**
 - .github/instructions/local/**
 - openspec/changes/**
+- .github/workflows/ci.yml
 - .github/workflows/agentic-shared-sync.yml
 - .github/workflows/sdlc-orchestrator.yml

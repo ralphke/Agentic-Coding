@@ -41,6 +41,10 @@ Open the `Agentic-Coding` repository folder in the Agents app:
 
 You are ready for the first lab.
 
+Lab 01 also requires a browser or built-in HTML preview to inspect
+`src/workshop-progress.html`. No frontend framework, backend, or package
+installation is required.
+
 ## Optional but recommended: enable local OpenSPEC validation hooks
 
 To catch OpenSPEC stage and dependency pinning issues before CI, enable the
@@ -62,6 +66,7 @@ This enables:
 - [ ] You are signed in with a GitHub account that has Copilot access
 - [ ] You can start a new session in the workshop folder
 - [ ] A test prompt produces a response from the agent
+- [ ] You can open a local HTML file in a browser or preview pane
 
 ## Reference
 
@@ -96,6 +101,13 @@ Install and start **[Docker Desktop](https://www.docker.com/products/docker-desk
    openspec --version  # OpenSpec CLI x.x.x
    ```
 
+   Before the intermediate labs, confirm the OpenSpec project resolves with:
+
+   ```bash
+   openspec context --json
+   openspec list --json
+   ```
+
 ### Verification checklist (devcontainer)
 
 - [ ] Docker Desktop is running, or Windows WSL containers are configured
@@ -104,4 +116,6 @@ Install and start **[Docker Desktop](https://www.docker.com/products/docker-desk
 - [ ] `dotnet --version` shows 10.0.x
 - [ ] `dab --version` shows a version number
 - [ ] `openspec --version` shows a version number
+- [ ] `openspec context --json` resolves this repository's OpenSpec root
+- [ ] A browser or HTML preview can open the learner progress page
 - [ ] `docker version` shows the host Docker version (Docker workflow only)
