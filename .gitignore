@@ -5,3 +5,6 @@ resources/vibecoding/_fix_ocr.py
 .env*
 build/*.pptx
 vscode-server.tar.gz
+security-artifacts/*
+lab/99-python-test-project/*
+security-report-standalone.md

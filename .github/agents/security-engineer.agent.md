@@ -14,10 +14,9 @@ description: >
 # - Policy generation
 # Fallback model (only when needed): GPT‑5.6 Terra
 # Use Terra only when the task requires massive context or deep cryptographic analysis.
-model: ["mai-code-2", "Claude Haiku 4.5", "Claude Sonnet 5", "GPT-5.6 Terra"]
-tools: [execute, read, search, web, todo, github/*, openspec-filesystem/*]
-# TODO: Enable after the centrally hosted Customers Secure Coding MCP is registered.
-# - Customers-secure-coding-mcp/*
+model: ["mai-code-2", "Claude Haiku 4.5", "Claude Sonnet 5", "GPT-5.6 Terra", "GPT-5.3-codex"]
+tools: [execute, read, search, web, todo, github/*, openspec-filesystem/*, secure-coding-mcp/*]
+# Customers Secure Coding MCP is available via secure-coding-mcp/*.
 # custom-mcp:
 #   - name: "Customers Secure Coding MCP"
 #     type: "local"
@@ -26,7 +25,7 @@ tools: [execute, read, search, web, todo, github/*, openspec-filesystem/*]
 #     tools: ["mcp-server", "mcp-security*"]
 #     env:
 #       MCP_SERVER_PORT: 8080
-user-invocable: false
+user-invocable: true
 disable-model-invocation: false
 triggers:
   - github_pr_label: stage:security
@@ -257,7 +256,25 @@ blocked: List each finding with: ID, severity, file:line, description, fix]
 ### Accepted Risks (if any)
 
 [Finding ID | Reason for acceptance | Reviewer | Date]
+
+### ISMS Mapping (via secure-coding-mcp)
+
+Map each confirmed finding to internal policy coverage using
+`secure-coding-mcp-map_finding_to_policy` and include the strongest match(es).
+
+| Finding ID | CWE / OWASP | Guide Topic(s) | Compliance Criteria | Requirement(s) | Scope (Domain/Measure) | Mapping Confidence |
+| ---------- | ----------- | -------------- | ------------------- | -------------- | ---------------------- | ------------------ |
 ```
+
+## Standalone Mode
+
+When explicitly asked to run in standalone mode:
+
+1. Perform the full security workflow and all checks in this agent definition.
+2. Do **not** post PR comments, labels, task checkboxes, or handoff mentions.
+3. Write findings only to a Markdown file at the project root:
+   `security-report-standalone.md`
+4. Use the Security Report Format above, including the ISMS Mapping section.
 
 ## Handoff Protocol
 
