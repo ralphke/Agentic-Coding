@@ -8,5 +8,6 @@
     "terminal.integrated.tabs.defaultColor": "terminal.ansiWhite",
     "terminal.integrated.tabs.defaultIcon": "vscode-insiders-outline",
     "editor.accessibilitySupport": "off",
+    "diffEditor.ignoreTrimWhitespace": true,
     "python-envs.defaultEnvManager": "ms-python.python:system"
 }

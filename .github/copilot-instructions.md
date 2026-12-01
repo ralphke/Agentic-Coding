@@ -10,11 +10,12 @@ Primary workshop artifacts:
 - doc/setup.md
 - doc/environments.md
 - doc/workshop-roadmap.md
-- lab/beginner/01-copilot-foundations.md
-- lab/intermediate/01-tests-and-refactor.md
-- lab/intermediate/02-spec-driven-development.md
-- lab/advanced/01-agentic-cicd.md
-- lab/advanced/02-agentic-lifecycle.md
+- lab/01-beginner/01-copilot-foundations.md
+- lab/02-intermediate/01-tests-and-refactor.md
+- lab/02-intermediate/02-spec-driven-development.md
+- lab/03-advanced/01-agentic-cicd.md
+- lab/03-advanced/02-agentic-lifecycle.md
+- src/workshop-progress.html (learner-created during Lab 01)
 - spec/spec-template.md
 - spec/example-feature-spec.md
 - .devcontainer/devcontainer.json
@@ -60,7 +61,7 @@ The repository is organized as a workshop content and automation blueprint:
 
 - doc/: facilitator and roadmap documentation; doc/setup.md is the participant prerequisite guide; doc/environments.md documents the devcontainer and device matrix.
 - lab/: participant exercises by skill level. All labs assume VS Code Agents application as primary IDE.
-- spec/: reusable spec templates and examples for spec-driven development exercises.
+- spec/: legacy reference examples; participant exercises use CLI-provided OpenSpec instructions.
 - .devcontainer/: devcontainer configuration — Python 3.14, .NET 10, Aspire, DAB, docker-outside-of-docker.
 - .github/prompts/: chronological prompt history.
 - .github/workflows/: CI and issue-to-Copilot routing automation.
@@ -93,21 +94,25 @@ This repository implements a **spec-driven autonomous SDLC** using the [OpenSPEC
 ### Pipeline at a Glance
 
 ```
-[Idea Issue] → [Proposal] → [Design+Tasks] → [Code] → [Tests]
-             → [Security] → [Review] → [Deploy] → [Operate+Archive]
+[Idea Issue] → [Proposal] → [UX*] → [Design+Tasks] → [Code] → [Tests]
+             → [Security] → [Legal*] → [Review] → [Deploy] → [Operate+Archive]
 ```
 
-Stages are tracked via PR labels: `stage:proposal` → `stage:design` → `stage:implement` → `stage:test` → `stage:security` → `stage:review` → `stage:deploy` → `stage:operate` → `archived`
+Stages are tracked via PR labels: `stage:proposal` → `stage:ux` when required
+→ `stage:design` → `stage:implement` → `stage:test` → `stage:security`
+→ `stage:legal` when required → `stage:review` → `stage:deploy`
+→ `stage:operate` → `archived`.
 
 ### Entry Points
 
 | Method | Command/Path |
 |--------|-------------|
 | Submit an idea | Open an issue using `.github/ISSUE_TEMPLATE/idea-capture.yml` |
-| Start pipeline in chat | Use `.github/prompts/sdlc-kickoff.prompt.md` |
-| Propose a change | `/openspec-propose <slug>` (prompt: `openspec-propose.prompt.md`) |
-| Implement a change | `/openspec-apply-change <slug>` (prompt: `openspec-apply-change.prompt.md`) |
-| Verify a change | `/openspec-verify-change <slug>` (prompt: `openspec-verify-change.prompt.md`) |
+| Create a local change | `openspec new change "<slug>"` |
+| Inspect readiness | `openspec status --change "<slug>" --json` |
+| Create an artifact | `openspec instructions <artifact> --change "<slug>" --json` |
+| Apply accepted tasks | `openspec instructions apply --change "<slug>" --json` |
+| Validate a change | `openspec validate "<slug>" --type change --strict` |
 
 ### OpenSpec Structure (`openspec/`)
 
