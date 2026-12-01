@@ -1,113 +1,201 @@
-# Lab 02: Spec-Driven Development (Intermediate)
+# Lab 02: Spec-Driven Development with OpenSpec (Intermediate)
 
 ## Prerequisites
 
-- **Primary IDE:** [VS Code Agents application](https://code.visualstudio.com/docs/copilot/agents-app) (see doc/setup.md for setup)
-- GitHub account with an active Copilot subscription
-- Completed lab/02-intermediate/01-tests-and-refactor.md
+- Completed `lab/02-intermediate/01-tests-and-refactor.md`
+- OpenSpec CLI available (`openspec --version`)
+- The progress page at `src/workshop-progress.html`
+- The repository opened and trusted in the VS Code Agents application
 
 ## Goal
 
-Learn to write a lightweight spec *before* asking Copilot to implement anything. A clear spec gives the agent an explicit contract to work from, dramatically improving the quality and predictability of generated code.
+Use the OpenSpec CLI as the authoritative interface for planning, applying,
+and validating a real change. The CLI provides the artifact order, instructions,
+paths, and readiness state; the learner and agent must not replace it with a
+hand-built combined template or a legacy slash-command wrapper.
 
-## Background
+## Exercise 1 - Observe the vague-prompt baseline
 
-When you delegate work to an AI agent, the output quality is bounded by the clarity of the input. Vague prompts produce vague implementations. A **spec** is a short structured document that captures:
-
-- **What** you want to change and why (proposal)
-- **How** it should behave (requirements and scenarios)
-- **How** it will be built (design notes)
-- **What** needs to be done (tasks checklist)
-
-This pattern comes from [OpenSpec](https://github.com/Fission-AI/OpenSpec), a community-driven spec framework. This repository uses the OpenSpec CLI and stores change artifacts under `openspec/`. See `spec/spec-template.md` for the blank template and `spec/example-feature-spec.md` for a filled example.
-
-## Exercises
-
-### Exercise 1 — Prompt without a spec (baseline)
-
-1. Pick a small feature: *"Add a function that validates an email address."*
-2. Ask Copilot directly:
-
-  ```text
-   Write a function that validates an email address.
-   ```
-
-1. Note the result: What edge cases did it handle? Did it add tests? How confident are you in the behavior at the boundaries?
-
----
-
-### Exercise 2 — Write a spec first
-
-Use `spec/spec-template.md` as your starting point. Fill in all four sections for the same email-validation feature:
-
-**Proposal** — one paragraph describing the change and why it matters.
-
-**Requirements / Scenarios** — write at least 3 scenarios in Given/When/Then format:
+Ask Copilot:
 
 ```text
-Scenario: Valid email accepted
-  Given a string in the format "user@domain.tld"
-  When validateEmail is called
-  Then it returns true
-
-Scenario: Missing @ symbol rejected
-  Given a string "userdomain.tld"
-  When validateEmail is called
-  Then it returns false
-
-Scenario: Empty string rejected
-  Given an empty string ""
-  When validateEmail is called
-  Then it returns false
+Write a function that validates an email address.
 ```
 
-**Design** — note the function signature, return type, and any library constraints.
+Review the result:
 
-**Tasks** — break work into numbered steps (implement function, write unit tests, add to module exports).
+- Which email formats were assumed?
+- Which edge cases were omitted?
+- Did it add tests?
+- Which acceptance decisions are still in chat instead of a durable artifact?
 
----
+Do not merge this baseline prompt into the repository. It is the comparison
+point for the spec-driven run.
 
-### Exercise 3 — Prompt with your spec
+## Exercise 2 - Inspect the OpenSpec root
 
-1. Attach your spec to Copilot's context (paste or use `@` file reference).
-2. Ask:
+Run:
 
-  ```text
-   Implement the tasks in this spec. Follow the scenarios exactly.
-  ```text
+```powershell
+openspec context --json
+openspec list --json
+openspec list --specs --json
+```
 
-3. Compare the output with Exercise 1. Did coverage improve? Were the edge cases reflected?
+Confirm that the selected root is this repository. Do not initialize a new
+root or select the `agentic-shared` store for this learner change.
 
----
+Choose a unique change name to avoid collisions:
 
-### Exercise 4 — Iterate on the spec, not the prompt
+```text
+email-validation-<your-initials>
+```
 
-1. Identify one gap in the generated code (e.g., international domains, subdomains).
-2. **Update the spec** to add the new scenario — do not just re-prompt.
-3. Re-run the Copilot request with the updated spec.
+Substitute that name for `<change>` in the remaining commands.
 
-The key habit: **fix the spec, then re-run the agent**. This keeps requirements in a durable artifact rather than buried in chat history.
+## Exercise 3 - Create the change
 
----
+Run:
 
-### Exercise 5 — Reflect
+```powershell
+openspec new change "<change>"
+openspec status --change "<change>" --json
+```
 
-Answer these questions in a short note:
+Use the returned artifact list and dependencies as the plan. Do not create the
+change directory manually.
 
-- Which exercise produced code you trusted more? Why?
-- What would happen if you handed your spec (not your prompt) to a teammate?
-- How does spec quality change what a code review looks like?
+For each ready artifact, run:
+
+```powershell
+openspec instructions <artifact-id> --change "<change>" --json
+```
+
+Use the returned `instruction`, `template`, `context`, `rules`, and
+`resolvedOutputPath`. Inspect relevant files before writing each artifact, and
+verify that the resolved path remains inside the change directory.
+
+## Exercise 4 - Create and accept the proposal
+
+Start with:
+
+```powershell
+openspec instructions proposal --change "<change>" --json
+```
+
+Ask the agent to draft the proposal for an email validator with:
+
+- A narrow scope for common email address formats
+- Out-of-scope formats and delivery verification explicitly listed
+- At least three Given/When/Then scenarios, including an unhappy path
+- Binary acceptance criteria
+- UX applicability set to `false` because this CLI/library exercise has no
+  visual interface
+
+Review the proposal. The proposal must be explicitly accepted before design
+starts. File existence and `openspec status` alone are not acceptance.
+
+On the progress page, add the proposal creation as an observed artifact and keep
+implementation `Pending` until acceptance is recorded.
+
+## Exercise 5 - Complete planning through the CLI
+
+After proposal acceptance, create the delta spec, design, and ordered tasks:
+
+```powershell
+openspec status --change "<change>" --json
+openspec instructions specs --change "<change>" --json
+openspec instructions design --change "<change>" --json
+openspec instructions tasks --change "<change>" --json
+```
+
+Run `openspec status` again after each artifact. The final plan should define:
+
+- `src/validate_email.py` or the implementation path selected in the design
+- `tests/test_validate_email.py` or the selected test path
+- Scenario-aligned tests for valid, malformed, empty, whitespace, and boundary
+  inputs
+- An ordered task that updates the progress page with validation evidence
+
+If the returned instruction says an artifact is required, create it. Do not
+silently skip it to reach implementation.
+
+Accept the current proposal/spec/design/tasks set before apply. If planning
+changes after acceptance, renew acceptance before implementation continues.
+
+## Exercise 6 - Apply the accepted tasks
+
+Inspect implementation instructions and progress:
+
+```powershell
+openspec instructions apply --change "<change>" --json
+```
+
+Read every `contextFiles` path returned by the CLI. Then implement the pending
+tasks in order. If `src/validate_email.py` or `tests/test_validate_email.py`
+already contains unrelated learner work, inspect and merge the change without
+overwriting it.
+
+After implementation:
+
+```powershell
+python3.14 -m pytest tests/test_validate_email.py -q
+openspec validate "<change>" --type change --strict
+```
+
+Compare this result with the vague baseline. Verify each scenario against a
+test rather than assuming that passing a single example proves correctness.
+
+## Exercise 7 - Iterate on the specification
+
+Find one meaningful gap, such as a subdomain, leading whitespace, or a boundary
+length. First update the delta spec to add or modify the scenario, then update
+design or tasks if required, renew acceptance if the behavior changed, and
+continue apply.
+
+Do not hide a requirement change in a later prompt. Durable behavior changes
+belong in the OpenSpec artifacts.
+
+Run again:
+
+```powershell
+openspec validate "<change>" --type change --strict
+python3.14 -m pytest tests/test_validate_email.py -q
+```
+
+## Exercise 8 - Record evidence visually
+
+Update `src/workshop-progress.html`:
+
+- Mark OpenSpec Planning as `Complete` only when the required planning artifacts
+  exist and have been accepted.
+- Add evidence for `openspec status` and strict validation.
+- Record the test command and result.
+- Do not claim that an Architect, Developer, or QA persona ran unless the
+  session or repository contains observable evidence for that handoff.
+
+## Exercise 9 - Reflect
+
+- Which behavior appeared only after the spec was made explicit?
+- Which CLI output prevented you from guessing the next step?
+- How did proposal acceptance differ from file existence?
+- How would another person continue this change without your chat history?
 
 ## Success criteria
 
-- You have a written spec with all four sections complete.
-- Generated code matches every scenario in your spec.
-- You iterated at least once by updating the spec rather than reprompting.
-- You can explain the difference between a prompt and a spec.
+- The change was created with `openspec new change`.
+- Proposal, delta spec, design, and tasks were created from CLI instructions.
+- Proposal/spec acceptance is recorded before apply.
+- The implementation and tests satisfy every accepted scenario.
+- `openspec validate "<change>" --type change --strict` passes.
+- The tests pass after the spec iteration.
+- The progress page cites command or artifact evidence.
+- No legacy slash-command wrapper is used.
 
 ## Suggested references
 
-- [OpenSpec concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md) — fluid, iterative spec philosophy
-- [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec) — use `openspec context --json` and `openspec list --json` to inspect the active workflow
-- Repository command skills in `.github/skills/` — `openspec-propose`, `openspec-apply-change`, and `openspec-verify-change`
-- `spec/spec-template.md` and `spec/example-feature-spec.md` in this repository
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec)
+- `openspec --help`
+- `openspec instructions --help`
+- `.github/instructions/openspec-workflow.instructions.md`
+- `openspec/config.yaml`

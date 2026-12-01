@@ -33,10 +33,9 @@ jobs:
             "doc/environments.md"
             "lab/01-beginner/01-copilot-foundations.md"
             "lab/02-intermediate/01-tests-and-refactor.md"
+            "lab/02-intermediate/02-spec-driven-development.md"
             "lab/03-advanced/01-agentic-cicd.md"
-            "lab/01-beginner/01-copilot-foundations.md"
-            "lab/02-intermediate/01-tests-and-refactor.md"
-            "lab/03-advanced/01-agentic-cicd.md"
+            "lab/03-advanced/02-agentic-lifecycle.md"
             ".github/ISSUE_TEMPLATE/copilot-task.yml"
             ".devcontainer/devcontainer.json"
             ".devcontainer/post-create.sh"
@@ -48,6 +47,56 @@ jobs:
               exit 1
             fi
           done
+
+      - name: Validate CLI-first curriculum references
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          participant_files=(
+            "README.md"
+            "doc/setup.md"
+            "doc/workshop-roadmap.md"
+            "wiki/FAQ.md"
+            ".github/copilot-instructions.md"
+          )
+          while IFS= read -r file; do
+            participant_files+=("$file")
+          done < <(find lab -type f -name "*.md" -print | sort)
+
+          if grep -nE 'lab/(beginner|intermediate|advanced)/' "${participant_files[@]}"; then
+            echo "::error::Obsolete unnumbered lab path found in participant-facing documentation."
+            exit 1
+          fi
+
+          if grep -R -nE '/opsx:' lab; then
+            echo "::error::Legacy slash-command wrapper found in a participant lab."
+            exit 1
+          fi
+
+          require_text() {
+            local file="$1"
+            local expected="$2"
+            if ! grep -Fq "$expected" "$file"; then
+              echo "::error file=$file::Missing required curriculum command or reference: $expected"
+              exit 1
+            fi
+          }
+
+          spec_lab="lab/02-intermediate/02-spec-driven-development.md"
+          require_text "$spec_lab" 'openspec new change "<change>"'
+          require_text "$spec_lab" 'openspec status --change "<change>" --json'
+          require_text "$spec_lab" 'openspec instructions proposal --change "<change>" --json'
+          require_text "$spec_lab" 'openspec instructions specs --change "<change>" --json'
+          require_text "$spec_lab" 'openspec instructions design --change "<change>" --json'
+          require_text "$spec_lab" 'openspec instructions tasks --change "<change>" --json'
+          require_text "$spec_lab" 'openspec instructions apply --change "<change>" --json'
+          require_text "$spec_lab" 'openspec validate "<change>" --type change --strict'
+          require_text "lab/01-beginner/01-copilot-foundations.md" 'src/workshop-progress.html'
+          require_text "lab/03-advanced/01-agentic-cicd.md" 'Observed'
+          require_text "lab/03-advanced/01-agentic-cicd.md" 'Not verifiable'
+          require_text "lab/03-advanced/02-agentic-lifecycle.md" 'stage:proposal'
+          require_text "lab/03-advanced/02-agentic-lifecycle.md" 'stage:implement'
 
       - name: Ensure prompts are sequentially named
         shell: bash
