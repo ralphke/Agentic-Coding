@@ -4,3 +4,4 @@
 # Image processing
 Pillow>=11.0.0
 PyYAML>=6.0
+pytest>=7.0.0
