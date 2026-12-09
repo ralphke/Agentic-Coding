@@ -13,8 +13,10 @@
                    │                Analyzed Image                 
 ───────────────────┼───────────────────────────────────────────────
  Target            │  agentic-coding-image:latest                  
-   digest          │  e3cc3402f2f3                                 
+   digest          │  0cbaf0e00f0c                                 
    platform        │ linux/amd64                                   
+   provenance      │ https://github.com/ralphke/Agentic-Coding.git 
+                   │  https://github.com/ralphke/Agentic-Coding/blob/d4106038c01050792877e2b66e6b44c3641b86f7     
    vulnerabilities │    0C     5H    17M     5L     6?             
    size            │ 604 MB                                        
    packages        │ 951                                           
@@ -152,28 +154,6 @@ pkg:golang/github.com/go-chi/chi/v5@5.2.5
       Fixed version  : 5.3.0  
     
 
-   0C     0H     1M     1L  go.opentelemetry.io/otel/sdk 1.44.0
-pkg:golang/go.opentelemetry.io/otel/sdk@1.44.0
-
-    ✗ MEDIUM CVE-2026-128085 — GitHub [Incorrect Calculation of Multi-Byte String Length]
-      Advisory: GHSA-q7gw-24fr-5p69
-      https://scout.docker.com/v/CVE-2026-128085?s=github&n=sdk&ns=go.opentelemetry.io%2Fotel&t=golang&vr=%3E%3D1.33.0%2C%3C1.47.0
-      Affected range : >=1.33.0                                     
-                     : <1.47.0                                      
-      Fixed version  : 1.47.0                                       
-      CVSS Score     : 5.3                                          
-      CVSS Vector    : CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L 
-    
-    ✗ LOW CVE-2026-81870 — GitHub [Exposure of Sensitive Information to an Unauthorized Actor]
-      Advisory: GHSA-8wmf-6v46-5gfg
-      https://scout.docker.com/v/CVE-2026-81870?s=github&n=sdk&ns=go.opentelemetry.io%2Fotel&t=golang&vr=%3E%3D1.5.0%2C%3C%3D1.44.0
-      Affected range : >=1.5.0                                                         
-                     : <=1.44.0                                                        
-      Fixed version  : 1.45.0                                                          
-      CVSS Score     : 2.0                                                             
-      CVSS Vector    : CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N 
-    
-
    0C     0H     1M     1L  github.com/moby/buildkit 0.30.0
 pkg:golang/github.com/moby/buildkit@0.30.0
 
@@ -214,8 +194,41 @@ pkg:golang/github.com/sigstore/sigstore-go@1.1.4
       CVSS Vector    : CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N 
     
 
-   0C     0H     1M     0L  stdlib 1.26.10
-pkg:golang/stdlib@1.26.10
+   0C     0H     1M     1L  go.opentelemetry.io/otel/sdk 1.44.0
+pkg:golang/go.opentelemetry.io/otel/sdk@1.44.0
+
+    ✗ MEDIUM CVE-2026-128085 — GitHub [Incorrect Calculation of Multi-Byte String Length]
+      Advisory: GHSA-q7gw-24fr-5p69
+      https://scout.docker.com/v/CVE-2026-128085?s=github&n=sdk&ns=go.opentelemetry.io%2Fotel&t=golang&vr=%3E%3D1.33.0%2C%3C1.47.0
+      Affected range : >=1.33.0                                     
+                     : <1.47.0                                      
+      Fixed version  : 1.47.0                                       
+      CVSS Score     : 5.3                                          
+      CVSS Vector    : CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L 
+    
+    ✗ LOW CVE-2026-81870 — GitHub [Exposure of Sensitive Information to an Unauthorized Actor]
+      Advisory: GHSA-8wmf-6v46-5gfg
+      https://scout.docker.com/v/CVE-2026-81870?s=github&n=sdk&ns=go.opentelemetry.io%2Fotel&t=golang&vr=%3E%3D1.5.0%2C%3C%3D1.44.0
+      Affected range : >=1.5.0                                                         
+                     : <=1.44.0                                                        
+      Fixed version  : 1.45.0                                                          
+      CVSS Score     : 2.0                                                             
+      CVSS Vector    : CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N 
+    
+
+   0C     0H     1M     0L  stdlib 1.27.3
+pkg:golang/stdlib@1.27.3
+
+    ✗ MEDIUM CVE-2026-97054 — GoLang
+      Advisory: GO-2026-6859
+      https://scout.docker.com/v/CVE-2026-97054?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.4
+      Affected range : >=1.27.0-0 
+                     : <1.27.4    
+      Fixed version  : 1.27.4     
+    
+
+   0C     0H     1M     0L  stdlib 1.26.10-X:jsonv2
+pkg:golang/stdlib@1.26.10-X%3Ajsonv2
 
     ✗ MEDIUM CVE-2026-97054 — GoLang
       Advisory: GO-2026-6859
@@ -235,6 +248,26 @@ pkg:golang/go.opentelemetry.io/otel@1.44.0
       Fixed version  : 1.47.0      
     
 
+   0C     0H     1M     0L  github.com/yuin/goldmark 1.7.13
+pkg:golang/github.com/yuin/goldmark@1.7.13
+
+    ✗ MEDIUM CVE-2026-5160 — GoLang
+      Advisory: GO-2026-5320
+      https://scout.docker.com/v/CVE-2026-5160?s=golang&n=goldmark&ns=github.com%2Fyuin&t=golang&vr=%3C1.7.17
+      Affected range : <1.7.17 
+      Fixed version  : 1.7.17  
+    
+
+   0C     0H     1M     0L  stdlib 1.26.10
+pkg:golang/stdlib@1.26.10
+
+    ✗ MEDIUM CVE-2026-97054 — GoLang
+      Advisory: GO-2026-6859
+      https://scout.docker.com/v/CVE-2026-97054?s=golang&n=stdlib&t=golang&vr=%3C1.26.11
+      Affected range : <1.26.11 
+      Fixed version  : 1.26.11  
+    
+
    0C     0H     1M     0L  github.com/sigstore/cosign/v2 2.6.2
 pkg:golang/github.com/sigstore/cosign/v2@2.6.2
 
@@ -245,28 +278,6 @@ pkg:golang/github.com/sigstore/cosign/v2@2.6.2
       Fixed version  : 2.6.3                                        
       CVSS Score     : 4.3                                          
       CVSS Vector    : CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N 
-    
-
-   0C     0H     1M     0L  github.com/moby/sys/user 0.4.0
-pkg:golang/github.com/moby/sys/user@0.4.0
-
-    ✗ MEDIUM CVE-2026-61801 — GitHub [Uncontrolled Resource Consumption]
-      Advisory: GHSA-mjcv-p78q-w5fw
-      https://scout.docker.com/v/CVE-2026-61801?s=github&n=user&ns=github.com%2Fmoby%2Fsys&t=golang&vr=%3C%3D0.4.0
-      Affected range : <=0.4.0                                      
-      Fixed version  : 0.4.1                                        
-      CVSS Score     : 5.5                                          
-      CVSS Vector    : CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H 
-    
-
-   0C     0H     1M     0L  github.com/yuin/goldmark 1.7.13
-pkg:golang/github.com/yuin/goldmark@1.7.13
-
-    ✗ MEDIUM CVE-2026-5160 — GoLang
-      Advisory: GO-2026-5320
-      https://scout.docker.com/v/CVE-2026-5160?s=golang&n=goldmark&ns=github.com%2Fyuin&t=golang&vr=%3C1.7.17
-      Affected range : <1.7.17 
-      Fixed version  : 1.7.17  
     
 
    0C     0H     1M     0L  go.opentelemetry.io/otel/trace 1.44.0
@@ -282,25 +293,16 @@ pkg:golang/go.opentelemetry.io/otel/trace@1.44.0
       CVSS Vector    : CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L 
     
 
-   0C     0H     1M     0L  stdlib 1.26.10-X:jsonv2
-pkg:golang/stdlib@1.26.10-X%3Ajsonv2
+   0C     0H     1M     0L  github.com/moby/sys/user 0.4.0
+pkg:golang/github.com/moby/sys/user@0.4.0
 
-    ✗ MEDIUM CVE-2026-97054 — GoLang
-      Advisory: GO-2026-6859
-      https://scout.docker.com/v/CVE-2026-97054?s=golang&n=stdlib&t=golang&vr=%3C1.26.11
-      Affected range : <1.26.11 
-      Fixed version  : 1.26.11  
-    
-
-   0C     0H     1M     0L  stdlib 1.27.3
-pkg:golang/stdlib@1.27.3
-
-    ✗ MEDIUM CVE-2026-97054 — GoLang
-      Advisory: GO-2026-6859
-      https://scout.docker.com/v/CVE-2026-97054?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.4
-      Affected range : >=1.27.0-0 
-                     : <1.27.4    
-      Fixed version  : 1.27.4     
+    ✗ MEDIUM CVE-2026-61801 — GitHub [Uncontrolled Resource Consumption]
+      Advisory: GHSA-mjcv-p78q-w5fw
+      https://scout.docker.com/v/CVE-2026-61801?s=github&n=user&ns=github.com%2Fmoby%2Fsys&t=golang&vr=%3C%3D0.4.0
+      Affected range : <=0.4.0                                      
+      Fixed version  : 0.4.1                                        
+      CVSS Score     : 5.5                                          
+      CVSS Vector    : CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H 
     
 
    0C     0H     0M     1L  go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc 1.43.0
