@@ -138,6 +138,10 @@ jobs:
         shell: bash
         run: bash tests/devcontainer-workflow.test.sh
 
+      - name: Test devcontainer CVE scenarios
+        shell: bash
+        run: python3 -m unittest tests/test_devcontainer_cve_scenarios.py
+
       - name: Markdown lint style sanity check
         shell: bash
         run: |

@@ -79,6 +79,28 @@ grep -Fq '${{ github.sha }}' "$root/.github/workflows/publish-devcontainer.yml"
 grep -Fq 'ARG DOCKER_SCOUT_VERSION=1.30.0' "$root/.devcontainer/Dockerfile"
 grep -Fq '/usr/local/lib/docker/cli-plugins/docker-scout' "$root/.devcontainer/Dockerfile"
 grep -Fq 'sha256sum -c -' "$root/.devcontainer/Dockerfile"
+grep -Fq 'docker-scout_${DOCKER_SCOUT_VERSION}_linux_' "$root/.devcontainer/Dockerfile"
+grep -Fq '/usr/local/lib/docker/cli-plugins/docker-scout version' "$root/.devcontainer/Dockerfile"
+grep -Fq 'aquasec/trivy:0.77.0' "$root/.github/workflows/devcontainer-security.yml"
+grep -Fq 'aquasec/trivy:0.77.0' "$root/.github/workflows/workflow-improvement-loop.yml"
+
+# Unavailable image/Trivy evidence must be reported as unavailable, never zero findings.
+grep -Fq 'status=unavailable' "$root/.github/workflows/workflow-improvement-loop.yml"
+grep -Fq 'CVE evidence was unavailable' "$root/.github/workflows/workflow-improvement-loop.yml"
+grep -Fq 'not presented as zero findings' "$root/openspec/changes/harden-devcontainer-security/specs/devcontainer-security-hardening/spec.md"
+grep -Fq 'CVE evidence is unavailable' "$root/.devcontainer/scan-cves.sh"
+
+# Fixed-package remediation requires rebuild/rescan follow-up and no automatic mutation.
+grep -Fq 'Fixed-package findings support post-scan updates' "$root/openspec/changes/harden-devcontainer-security/specs/devcontainer-security-hardening/spec.md"
+grep -Fq 'package upgrade is included in a rebuild' "$root/openspec/changes/harden-devcontainer-security/specs/security-standards/spec.md"
+grep -Fq 'resulting image scan is rerun' "$root/openspec/changes/harden-devcontainer-security/specs/security-standards/spec.md"
+grep -Fq 'Package changes are not applied automatically' "$root/.github/workflows/workflow-improvement-loop.yml"
+
+# linux-libc-dev exceptions must preserve reviewer, renewal, follow-up, and retained-package evidence.
+grep -Fq 'linux-libc-dev' "$root/.devcontainer/SECURITY.md"
+grep -Fq 'Renewal point:' "$root/.devcontainer/SECURITY.md"
+grep -Fq 'Mandatory follow-up:' "$root/.devcontainer/SECURITY.md"
+grep -Fq 'documented supported' "$root/.devcontainer/SECURITY.md"
 python3 - "$root" <<'PY'
 import yaml
 import sys

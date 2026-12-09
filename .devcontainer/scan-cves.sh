@@ -139,7 +139,7 @@ scan_trivy() {
   
   # Extract counts
   if command -v python3 &> /dev/null; then
-    CRITICAL=$(python3 - "$TRIVY_REPORT" <<'PY'
+    PARSED_COUNTS=$(python3 - "$TRIVY_REPORT" <<'PY'
 import json
 import sys
 try:
@@ -149,39 +149,36 @@ try:
     if json_start < 0:
         raise json.JSONDecodeError("no JSON object found", raw_report, 0)
     report = json.JSONDecoder().raw_decode(raw_report[json_start:])[0]
-    print(sum(
+    critical = sum(
         1
         for result in report.get("Results") or []
         for vulnerability in result.get("Vulnerabilities") or []
         if vulnerability.get("Severity") == "CRITICAL"
-    ))
-except (OSError, json.JSONDecodeError):
-    print("0")
-PY
-)
-    HIGH=$(python3 - "$TRIVY_REPORT" <<'PY'
-import json
-import sys
-try:
-    with open(sys.argv[1], "r", encoding="utf-8") as handle:
-        raw_report = handle.read()
-    json_start = raw_report.find("{")
-    if json_start < 0:
-        raise json.JSONDecodeError("no JSON object found", raw_report, 0)
-    report = json.JSONDecoder().raw_decode(raw_report[json_start:])[0]
-    print(sum(
+    )
+    high = sum(
         1
         for result in report.get("Results") or []
         for vulnerability in result.get("Vulnerabilities") or []
         if vulnerability.get("Severity") == "HIGH"
-    ))
-except (OSError, json.JSONDecodeError):
-    print("0")
+    )
+    print("available\t" + str(critical) + "\t" + str(high))
+except (OSError, json.JSONDecodeError) as exc:
+    print("unavailable\t0\t0\t" + str(exc))
 PY
 )
+    PARSED_STATUS=$(printf '%s' "$PARSED_COUNTS" | cut -f1)
+    CRITICAL=$(printf '%s' "$PARSED_COUNTS" | cut -f2)
+    HIGH=$(printf '%s' "$PARSED_COUNTS" | cut -f3)
   else
+    PARSED_STATUS="unavailable"
     CRITICAL="0"
     HIGH="0"
+  fi
+
+  if [[ "$PARSED_STATUS" != "available" ]]; then
+    echo -e "${RED}[!] Trivy report could not be parsed; CVE evidence is unavailable${NC}"
+    echo -e "  Report:   $TRIVY_REPORT\n"
+    return 1
   fi
   
   echo -e "${YELLOW}[*] Trivy Results:${NC}"

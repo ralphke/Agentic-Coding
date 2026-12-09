@@ -44,9 +44,17 @@ jobs:
             exit 0
           fi
 
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
+          if ! docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
             image --severity HIGH,CRITICAL --format json --no-progress "$IMAGE" \
-            > trivy-improvement-loop.json
+            > trivy-improvement-loop.json; then
+            echo "status=unavailable" >> "$GITHUB_OUTPUT"
+            echo "critical=0" >> "$GITHUB_OUTPUT"
+            echo "high=0" >> "$GITHUB_OUTPUT"
+            echo "fixed=0" >> "$GITHUB_OUTPUT"
+            echo "unfixed=0" >> "$GITHUB_OUTPUT"
+            echo "Trivy could not scan the latest devcontainer image." > cve-update-dry-run.txt
+            exit 0
+          fi
 
           CRITICAL=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length' trivy-improvement-loop.json)
           HIGH=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH")] | length' trivy-improvement-loop.json)
@@ -218,7 +226,8 @@ jobs:
               "",
               "### Maintainer policy",
               "- Create improvement PRs from a feature branch.",
-              "- Do not merge process changes to `main` without human review."
+              "- Do not merge process changes to `main` without human review.",
+              "- Package changes are not applied automatically; human review is required."
             ].join("\n");
 
             const existing = await github.paginate(github.rest.issues.listForRepo, {

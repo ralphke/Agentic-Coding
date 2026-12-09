@@ -102,7 +102,7 @@ with a current vulnerability database.
 - [x] The workflow improvement loop includes pinned CVE scan counts and
   fixed/unfixed package candidates without applying package changes
   automatically.
-- [ ] Focused validation confirms valid JSON/YAML and image/security script syntax.
+- [x] Focused validation confirms valid JSON/YAML and image/security script syntax.
 
 ## UX Applicability
 

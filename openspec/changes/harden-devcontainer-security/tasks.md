@@ -42,3 +42,6 @@
   recommendations into the scheduled workflow improvement issue, retain JSON
   evidence as a workflow artifact, and do not apply package changes
   automatically.
+- [x] 3.7 Add deterministic scenario tests for unavailable scanner evidence,
+  rebuild/rescan fixed-package remediation, linux-libc-dev risk review
+  renewal/exception handling, and pinned Docker Scout/Trivy runtime behavior.
