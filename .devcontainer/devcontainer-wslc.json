@@ -13,7 +13,7 @@
       "version": "lts"
     },
     "ghcr.io/devcontainers/features/python:1.8.1": {
-      "installTools": true,
+      "installTools": false,
       "optimize": true,
       "version": "3.14"
     },

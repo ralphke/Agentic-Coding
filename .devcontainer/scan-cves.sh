@@ -7,6 +7,8 @@
 #   bash .devcontainer/scan-cves.sh          # Run Docker Scout
 #   bash .devcontainer/scan-cves.sh --trivy  # Run Trivy instead
 #   bash .devcontainer/scan-cves.sh --full   # Run both
+#   bash .devcontainer/scan-cves.sh --trivy --update-fixed
+#                                 # Update apt packages with fixed HIGH/CRITICAL CVEs
 #   bash .devcontainer/scan-cves.sh --current [--trivy|--full]
 #                                 # Scan currently running container image
 #
@@ -136,8 +138,51 @@ scan_trivy() {
   trivy image "$TARGET_IMAGE" --severity CRITICAL,HIGH > "$TRIVY_SUMMARY" 2>&1
   
   # Extract counts
-  CRITICAL=$(jq '[.Results[]?.Misconfigurations[]? | select(.Severity == "CRITICAL")] | length' "$TRIVY_REPORT" 2>/dev/null || echo "0")
-  HIGH=$(jq '[.Results[]?.Misconfigurations[]? | select(.Severity == "HIGH")] | length' "$TRIVY_REPORT" 2>/dev/null || echo "0")
+  if command -v python3 &> /dev/null; then
+    CRITICAL=$(python3 - "$TRIVY_REPORT" <<'PY'
+import json
+import sys
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as handle:
+        raw_report = handle.read()
+    json_start = raw_report.find("{")
+    if json_start < 0:
+        raise json.JSONDecodeError("no JSON object found", raw_report, 0)
+    report = json.JSONDecoder().raw_decode(raw_report[json_start:])[0]
+    print(sum(
+        1
+        for result in report.get("Results") or []
+        for vulnerability in result.get("Vulnerabilities") or []
+        if vulnerability.get("Severity") == "CRITICAL"
+    ))
+except (OSError, json.JSONDecodeError):
+    print("0")
+PY
+)
+    HIGH=$(python3 - "$TRIVY_REPORT" <<'PY'
+import json
+import sys
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as handle:
+        raw_report = handle.read()
+    json_start = raw_report.find("{")
+    if json_start < 0:
+        raise json.JSONDecodeError("no JSON object found", raw_report, 0)
+    report = json.JSONDecoder().raw_decode(raw_report[json_start:])[0]
+    print(sum(
+        1
+        for result in report.get("Results") or []
+        for vulnerability in result.get("Vulnerabilities") or []
+        if vulnerability.get("Severity") == "HIGH"
+    ))
+except (OSError, json.JSONDecodeError):
+    print("0")
+PY
+)
+  else
+    CRITICAL="0"
+    HIGH="0"
+  fi
   
   echo -e "${YELLOW}[*] Trivy Results:${NC}"
   echo -e "  Critical: ${RED}$CRITICAL${NC}"
@@ -157,6 +202,7 @@ scan_trivy() {
 main() {
   local scan_type="scout"
   local target_mode="build"
+  local update_fixed=false
   
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -164,8 +210,9 @@ main() {
       --trivy)   scan_type="trivy" ;;
       --full)    scan_type="full" ;;
       --current) target_mode="current" ;;
+      --update-fixed) update_fixed=true ;;
       *)
-        echo "Usage: $0 [--scout|--trivy|--full] [--current]"
+        echo "Usage: $0 [--scout|--trivy|--full] [--current] [--update-fixed]"
         exit 1
         ;;
     esac
@@ -209,6 +256,18 @@ main() {
   
   if [[ "$scan_type" == "trivy" || "$scan_type" == "full" ]]; then
     scan_trivy || TRIVY_PASS=false
+  fi
+
+  if [[ "$update_fixed" == true ]]; then
+    if [[ "$scan_type" == "trivy" || "$scan_type" == "full" ]] && \
+        [[ -f "$REPORT_DIR/trivy-report.json" ]]; then
+      bash "$SCRIPT_DIR/update-cves.sh" \
+        --report "$REPORT_DIR/trivy-report.json" \
+        --scout-report "$REPORT_DIR/scout-report.json" || \
+        echo -e "${YELLOW}[!] Fixed-package update completed with one or more errors${NC}"
+    else
+      echo -e "${YELLOW}[!] --update-fixed requires a Trivy scan; no update was run${NC}"
+    fi
   fi
   
   echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"

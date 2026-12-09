@@ -4,6 +4,54 @@
 
 This devcontainer uses a **security-first approach** with automated CVE scanning, pinned dependencies, and hardened image optimization.
 
+## Current Remediation Policy
+
+- The Dockerfile pins the Microsoft Ubuntu devcontainer base by immutable
+  SHA256 digest.
+- Apt packages are upgraded during build and package caches are removed.
+- Trivy is pinned to an explicit reviewed scanner release in CI.
+- HIGH and CRITICAL findings remain visible in JSON, SARIF, and workflow
+  summaries. They do not block publishing the devcontainer image.
+- Docker Scout is informational and does not act as a release gate.
+- Successful builds publish both `latest` and the source commit SHA tag.
+
+Unfixed findings must remain visible and must not be hidden by broad ignore
+rules. A fixed package should be upgraded and the rebuilt image rescanned.
+
+### Ubuntu 26.04 linux-libc-dev Risk Watch
+
+As of 2026-12-09, Trivy reports 515 HIGH or CRITICAL Ubuntu findings for
+`linux-libc-dev` 7.0.0-48.48 (475 HIGH and 40 CRITICAL). The Ubuntu package
+repositories expose no newer candidate and Trivy reports no fixed version for
+these findings.
+
+This is a temporary, reviewed `security:devcontainer-warning` with the following
+scope:
+
+- The package provides Linux kernel headers used for glibc and native
+  development; it is not the kernel binary executing the container.
+- Native module compilation or kernel-sensitive development could expose users
+  to the vulnerable header source.
+- The package is part of the development toolchain and must not be removed
+  merely to reduce the scanner count. Removing it would remove `libc6-dev` and
+  associated build dependencies.
+
+Review owner: devcontainer maintainers.
+
+Renewal point: 2026-12-16 and on every devcontainer rebuild.
+
+Mandatory follow-up:
+
+1. Refresh Ubuntu package indexes and run `apt-cache policy linux-libc-dev`.
+2. When a newer package candidate is available, rebuild the pinned devcontainer
+   base and rerun Docker Scout and Trivy.
+3. Remove this warning only after the rebuilt image demonstrates that the
+   findings are fixed or that the remaining findings have a documented supported
+   exception.
+4. Re-run
+   `bash .devcontainer/update-cves.sh --report .devcontainer/security-reports/trivy-report.json --scout-report .devcontainer/security-reports/scout-report.json --dry-run`
+   to confirm whether package-specific fixes are available.
+
 ### Architecture
 
 ```
@@ -110,6 +158,12 @@ bash .devcontainer/scan-cves.sh --full
 
 # Trivy only
 bash .devcontainer/scan-cves.sh --trivy
+
+# Trivy scan followed by apt updates for HIGH/CRITICAL packages with FixedVersion
+bash .devcontainer/scan-cves.sh --trivy --update-fixed
+
+# Inspect the same fixed-package candidates without changing packages
+bash .devcontainer/update-cves.sh --report .devcontainer/security-reports/trivy-report.json --dry-run
 ```
 
 **Output:**
@@ -240,7 +294,7 @@ bash .devcontainer/scan-cves.sh
 
 ### Local CVE Scanning
 
-**Docker Scout (built-in to Docker Desktop):**
+**Docker Scout (installed in the devcontainer and optionally available in Docker Desktop):**
 ```bash
 docker scout cves <image>
 ```

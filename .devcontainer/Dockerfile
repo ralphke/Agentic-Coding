@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/base:ubuntu
+FROM mcr.microsoft.com/devcontainers/base:ubuntu@sha256:94b16432ea2c3aba5fa0bf349ed94a3486947a1c36f02392512ab1815eebc58e
 # Base image: Microsoft devcontainers base
 # The vsc-* local hash image only exists on the developer's machine and cannot be
 # pulled in CI; this Dockerfile targets the public upstream image instead.
@@ -39,7 +39,7 @@ RUN apt-get update && \
     printf '%s\n' "$PEBBLE_BUILD_INFO" | grep -Fx '/usr/bin/pebble: go1.27.4' >/dev/null && \
     rm -rf /tmp/pebble-src "/tmp/${PEBBLE_TARBALL}" && \
     apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 # Pre-install prerequisites for devcontainer features
 RUN apt-get update && \
@@ -47,3 +47,23 @@ RUN apt-get update && \
     ca-certificates \
     && apt-get clean && \
     rm -rf /var/lib/apt/lists/*
+
+# Install the Docker Scout CLI plugin as an immutable Docker CLI plugin.
+ARG DOCKER_SCOUT_VERSION=1.30.0
+ARG DOCKER_SCOUT_SHA256_AMD64=bd8d24896d2aa0f9e01d25830ac53cfd416a3254f8fbfce2cb10bcd7a1afe152
+ARG DOCKER_SCOUT_SHA256_ARM64=4396c268e310d692e2f1aeb41945e7acbb1829e0ab3d938f0bc9304de70cffaf
+RUN case "$(uname -m)" in \
+        x86_64) SCOUT_ARCH="amd64"; SCOUT_SHA256="${DOCKER_SCOUT_SHA256_AMD64}" ;; \
+        aarch64) SCOUT_ARCH="arm64"; SCOUT_SHA256="${DOCKER_SCOUT_SHA256_ARM64}" ;; \
+        *) echo "Unsupported Docker Scout architecture: $(uname -m)" >&2; exit 1 ;; \
+    esac && \
+    SCOUT_TARBALL="/tmp/docker-scout_${DOCKER_SCOUT_VERSION}_linux_${SCOUT_ARCH}.tar.gz" && \
+    curl -fsSL --retry 3 \
+        "https://github.com/docker/scout-cli/releases/download/v${DOCKER_SCOUT_VERSION}/docker-scout_${DOCKER_SCOUT_VERSION}_linux_${SCOUT_ARCH}.tar.gz" \
+        -o "${SCOUT_TARBALL}" && \
+    echo "${SCOUT_SHA256}  ${SCOUT_TARBALL}" | sha256sum -c - && \
+    tar -C /tmp -xzf "${SCOUT_TARBALL}" && \
+    mkdir -p /usr/local/lib/docker/cli-plugins && \
+    install -m 0755 /tmp/docker-scout /usr/local/lib/docker/cli-plugins/docker-scout && \
+    /usr/local/lib/docker/cli-plugins/docker-scout version && \
+    rm -f "${SCOUT_TARBALL}" /tmp/docker-scout /tmp/README.md

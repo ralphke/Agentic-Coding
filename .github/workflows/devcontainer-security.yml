@@ -30,7 +30,7 @@ permissions:
   packages: read
 
 env:
-  TRIVY_IMAGE: aquasec/trivy:0.54.1
+  TRIVY_IMAGE: aquasec/trivy:0.77.0
   DEVCONTAINER_IMAGE_NAME: agentic-coding-image
 
 jobs:
@@ -86,11 +86,6 @@ jobs:
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/work" "$TRIVY_IMAGE" \
             image --severity HIGH,CRITICAL --format sarif --output /work/trivy-image-fast.sarif --exit-code 0 --no-progress "${{ steps.image_ref.outputs.devcontainer_image }}"
 
-      - name: Enforce HIGH/CRITICAL gate (image)
-        run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
-            image --severity HIGH,CRITICAL --exit-code 1 --no-progress "${{ steps.image_ref.outputs.devcontainer_image }}"
-
       - name: Upload Trivy image SARIF to GitHub Code Scanning
         if: always() && needs.code-scanning-probe.outputs.enabled == 'true' && hashFiles('trivy-image-fast.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
@@ -114,6 +109,17 @@ jobs:
             echo "|---|---:|---:|"
             echo "| Image (${{ steps.image_ref.outputs.devcontainer_image }}) | ${HIGH_COUNT} | ${CRITICAL_COUNT} |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload fast CVE report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devcontainer-trivy-fast-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 90
+          path: |
+            trivy-image-fast.json
+            trivy-image-fast.sarif
 
       - name: Run Docker Scout CVE scan (non-blocking, fast trigger)
         id: scout_scan

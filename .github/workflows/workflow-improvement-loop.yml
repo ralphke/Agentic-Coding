@@ -9,6 +9,12 @@ permissions:
   issues: write
   pull-requests: read
   contents: read
+  actions: read
+  packages: read
+
+env:
+  TRIVY_IMAGE: aquasec/trivy:0.77.0
+  DEVCONTAINER_IMAGE_NAME: agentic-coding-image
 
 jobs:
   retrospective:
@@ -18,8 +24,68 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Scan devcontainer CVE findings
+        id: cve_scan
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          GHCR_OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          IMAGE="ghcr.io/${GHCR_OWNER}/${DEVCONTAINER_IMAGE_NAME}:latest"
+
+          echo "${GITHUB_TOKEN}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          if ! docker pull "$IMAGE"; then
+            echo "status=unavailable" >> "$GITHUB_OUTPUT"
+            echo "critical=0" >> "$GITHUB_OUTPUT"
+            echo "high=0" >> "$GITHUB_OUTPUT"
+            echo "fixed=0" >> "$GITHUB_OUTPUT"
+            echo "unfixed=0" >> "$GITHUB_OUTPUT"
+            echo "Latest devcontainer image could not be pulled or scanned." > cve-update-dry-run.txt
+            exit 0
+          fi
+
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
+            image --severity HIGH,CRITICAL --format json --no-progress "$IMAGE" \
+            > trivy-improvement-loop.json
+
+          CRITICAL=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length' trivy-improvement-loop.json)
+          HIGH=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH")] | length' trivy-improvement-loop.json)
+
+          bash .devcontainer/update-cves.sh \
+            --report trivy-improvement-loop.json \
+            --scout-report /dev/null \
+            --dry-run > cve-update-dry-run.txt
+
+          FIXED=$(sed -n 's/^Fixed-package candidates: //p' cve-update-dry-run.txt)
+          UNFIXED=$(sed -n 's/^Unfixed HIGH\/CRITICAL findings: //p' cve-update-dry-run.txt)
+          FIXED=${FIXED:-0}
+          UNFIXED=${UNFIXED:-0}
+
+          echo "status=available" >> "$GITHUB_OUTPUT"
+          echo "critical=$CRITICAL" >> "$GITHUB_OUTPUT"
+          echo "high=$HIGH" >> "$GITHUB_OUTPUT"
+          echo "fixed=$FIXED" >> "$GITHUB_OUTPUT"
+          echo "unfixed=$UNFIXED" >> "$GITHUB_OUTPUT"
+
+      - name: Upload CVE improvement evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devcontainer-cve-improvement-evidence-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 90
+          path: |
+            trivy-improvement-loop.json
+            cve-update-dry-run.txt
+
       - name: Analyze issue and PR history
         id: analyze
+        env:
+          CVE_STATUS: ${{ steps.cve_scan.outputs.status }}
+          CVE_CRITICAL: ${{ steps.cve_scan.outputs.critical }}
+          CVE_HIGH: ${{ steps.cve_scan.outputs.high }}
+          CVE_FIXED: ${{ steps.cve_scan.outputs.fixed }}
+          CVE_UNFIXED: ${{ steps.cve_scan.outputs.unfixed }}
         uses: actions/github-script@v7
         with:
           script: |
@@ -72,6 +138,11 @@ jobs:
             const openIssues = historyIssues.filter(i => i.state === "open").length;
             const closedIssues = historyIssues.filter(i => i.state === "closed").length;
             const sparseHistory = historyPrs.length === 0 && historyIssues.length === 0;
+            const cveStatus = process.env.CVE_STATUS || "unavailable";
+            const cveCritical = Number(process.env.CVE_CRITICAL || 0);
+            const cveHigh = Number(process.env.CVE_HIGH || 0);
+            const cveFixed = Number(process.env.CVE_FIXED || 0);
+            const cveUnfixed = Number(process.env.CVE_UNFIXED || 0);
 
             const recommendations = [];
             if (sparseHistory) {
@@ -87,6 +158,26 @@ jobs:
               if (openIssues > closedIssues) {
                 recommendations.push("Open issues exceed closed issues in the analysis window; prioritize triage and closure flow.");
               }
+            }
+
+            if (cveStatus === "available") {
+              if (cveCritical > 0) {
+                recommendations.push(`The latest devcontainer image has ${cveCritical} CRITICAL CVE finding(s). Treat remediation as urgent and rebuild/publish before the next workshop release.`);
+              }
+              if (cveHigh > 0) {
+                recommendations.push(`The latest devcontainer image has ${cveHigh} HIGH CVE finding(s); review fixed-package candidates and update pinned Dockerfile dependencies.`);
+              }
+              if (cveFixed > 0) {
+                recommendations.push(`${cveFixed} CVE package update candidate(s) have a fixed version. Apply them in the Dockerfile or package pinning path, then rebuild and rescan.`);
+              }
+              if (cveUnfixed > 0) {
+                recommendations.push(`${cveUnfixed} HIGH/CRITICAL finding(s) have no fixed version in the scan report. Record a risk decision or base-image upgrade candidate; do not claim remediation.`);
+              }
+              if (cveCritical === 0 && cveHigh === 0) {
+                recommendations.push("Latest devcontainer CVE scan found no HIGH or CRITICAL findings. Keep the pinned scan gate and retain scan evidence.");
+              }
+            } else {
+              recommendations.push("Latest devcontainer CVE evidence was unavailable. Investigate image publication, registry access, or Trivy execution before the next review.");
             }
 
             if (recommendations.length === 0) {
@@ -108,6 +199,11 @@ jobs:
               `| Median PR lead time (hours) | ${medianLeadTimeHours === null ? "n/a" : medianLeadTimeHours.toFixed(1)} |`,
               `| Open issues (window) | ${openIssues} |`,
               `| Closed issues (window) | ${closedIssues} |`,
+              `| Devcontainer CVE evidence | ${cveStatus} |`,
+              `| CRITICAL CVEs | ${cveStatus === "available" ? cveCritical : "n/a"} |`,
+              `| HIGH CVEs | ${cveStatus === "available" ? cveHigh : "n/a"} |`,
+              `| Fixed-package candidates | ${cveStatus === "available" ? cveFixed : "n/a"} |`,
+              `| Unfixed HIGH/CRITICAL findings | ${cveStatus === "available" ? cveUnfixed : "n/a"} |`,
               "",
               "### Recommended Improvements",
               ...recommendations.map((r, i) => `${i + 1}. ${r}`),

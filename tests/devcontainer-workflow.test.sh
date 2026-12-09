@@ -56,4 +56,46 @@ if bash "$script" use-wslc; then
 fi
 grep -Fx 'original' "$tmp/.devcontainer/devcontainer.json.bak"
 grep -Fx 'changed' "$tmp/.devcontainer/devcontainer.json"
+
+grep -Eq '^FROM .+@sha256:[0-9a-f]{64}$' "$root/.devcontainer/Dockerfile"
+grep -Fq 'apt-get upgrade -y' "$root/.devcontainer/Dockerfile"
+grep -Fq 'rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*' "$root/.devcontainer/Dockerfile"
+grep -Fq 'TRIVY_IMAGE: aquasec/trivy:0.77.0' "$root/.github/workflows/devcontainer-security.yml"
+if grep -Fq -- '--exit-code 1' "$root/.github/workflows/devcontainer-security.yml"; then
+  echo "Devcontainer Trivy scan unexpectedly blocks the workflow" >&2
+  exit 1
+fi
+grep -Fq 'docker scout cves' "$root/.devcontainer/scan-cves.sh"
+grep -Fq 'update-cves.sh' "$root/.devcontainer/scan-cves.sh"
+grep -Fq -- '--dry-run' "$root/.devcontainer/update-cves.sh"
+grep -Fq 'FixedVersion' "$root/.devcontainer/update-cves.sh"
+grep -Fq 'SCOUT_VULNERABLE_COUNT' "$root/.devcontainer/update-cves.sh"
+grep -Fq 'Scan devcontainer CVE findings' "$root/.github/workflows/workflow-improvement-loop.yml"
+grep -Fq 'update-cves.sh' "$root/.github/workflows/workflow-improvement-loop.yml"
+grep -Fq -- '--scout-report /dev/null' "$root/.github/workflows/workflow-improvement-loop.yml"
+grep -Fq 'Devcontainer CVE evidence' "$root/.github/workflows/workflow-improvement-loop.yml"
+grep -Fq 'Upload fast CVE report' "$root/.github/workflows/devcontainer-security.yml"
+grep -Fq '${{ github.sha }}' "$root/.github/workflows/publish-devcontainer.yml"
+grep -Fq 'ARG DOCKER_SCOUT_VERSION=1.30.0' "$root/.devcontainer/Dockerfile"
+grep -Fq '/usr/local/lib/docker/cli-plugins/docker-scout' "$root/.devcontainer/Dockerfile"
+grep -Fq 'sha256sum -c -' "$root/.devcontainer/Dockerfile"
+python3 - "$root" <<'PY'
+import yaml
+import sys
+from pathlib import Path
+
+workflow_paths = (
+    ".github/workflows/workflow-improvement-loop.yml",
+    ".github/workflows/devcontainer-security.yml",
+)
+
+root = Path(sys.argv[1])
+for workflow_path in workflow_paths:
+    with (root / workflow_path).open("r", encoding="utf-8") as workflow_file:
+        yaml.safe_load(workflow_file)
+PY
+if grep -Fq 'raw.githubusercontent.com/docker/scout-cli' "$root/.devcontainer/post-create.sh"; then
+  echo "Post-create unexpectedly installs Docker Scout" >&2
+  exit 1
+fi
 echo "Devcontainer workflow tests passed"

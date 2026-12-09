@@ -1,9 +1,11 @@
     ...Storing image for indexing
     ✓ Image stored for indexing
     ...Indexing
-    ✓ Indexed 414 packages
+    ✓ Indexed 951 packages
     ✓ Provenance obtained from attestation
-    ✗ Detected 2 vulnerable packages with a total of 15 vulnerabilities
+    ...Pulling
+    ✓ Pulled
+    ✗ Detected 22 vulnerable packages with a total of 28 vulnerabilities
 
 
 ## Overview
@@ -11,125 +13,283 @@
                    │                Analyzed Image                 
 ───────────────────┼───────────────────────────────────────────────
  Target            │  agentic-coding-image:latest                  
-   digest          │  b44b20c045ca                                 
+   digest          │  e3cc3402f2f3                                 
    platform        │ linux/amd64                                   
-   vulnerabilities │    2C     9H     5M     0L                    
-   size            │ 416 MB                                        
-   packages        │ 414                                           
+   vulnerabilities │    0C     5H    17M     5L     6?             
+   size            │ 604 MB                                        
+   packages        │ 951                                           
                    │                                               
  Base image        │  mcr.microsoft.com/devcontainers/base:ubuntu  
-                   │  b377a08d1946                                 
+                   │  94b16432ea2c                                 
 
 
 ## Packages and Vulnerabilities
 
-   2C     9H     4M     0L  stdlib 1.27.1
-pkg:golang/stdlib@1.27.1
+   0C     1H     3M     0L  github.com/containerd/containerd/v2 2.3.4
+pkg:golang/github.com/containerd/containerd/v2@2.3.4
 
-    ✗ CRITICAL CVE-2026-56857 — GoLang
-      Advisory: GO-2026-6604
-      https://scout.docker.com/v/CVE-2026-56857?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+    ✗ HIGH CVE-2026-95839 — GitHub [Uncaught Exception]
+      Advisory: GHSA-vwhp-8p66-mq4f
+      https://scout.docker.com/v/CVE-2026-95839?s=github&n=v2&ns=github.com%2Fcontainerd%2Fcontainerd&t=golang&vr=%3E%3D2.3.0%2C%3C2.3.7
+      Affected range : >=2.3.0                                                         
+                     : <2.3.7                                                          
+      Fixed version  : 2.3.7                                                           
+      CVSS Score     : 7.1                                                             
+      CVSS Vector    : CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N 
     
-    ✗ CRITICAL CVE-2026-78663 — GoLang
-      Advisory: GO-2026-6612
-      https://scout.docker.com/v/CVE-2026-78663?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+    ✗ MEDIUM CVE-2026-53493 — GitHub [Uncontrolled Resource Consumption]
+      Advisory: GHSA-pg57-6jwg-q645
+      https://scout.docker.com/v/CVE-2026-53493?s=github&n=v2&ns=github.com%2Fcontainerd%2Fcontainerd&t=golang&vr=%3E%3D2.3.0%2C%3C2.3.6
+      Affected range : >=2.3.0                                                         
+                     : <2.3.6                                                          
+      Fixed version  : 2.3.6                                                           
+      CVSS Score     : 6.9                                                             
+      CVSS Vector    : CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N 
     
-    ✗ HIGH CVE-2026-97032 — GoLang
-      Advisory: GO-2026-6617
-      https://scout.docker.com/v/CVE-2026-97032?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+    ✗ MEDIUM CVE-2026-53495 — GitHub [Uncontrolled Resource Consumption]
+      Advisory: GHSA-7jxh-36q5-gcqv
+      https://scout.docker.com/v/CVE-2026-53495?s=github&n=v2&ns=github.com%2Fcontainerd%2Fcontainerd&t=golang&vr=%3E%3D2.3.0%2C%3C2.3.5
+      Affected range : >=2.3.0                                                         
+                     : <2.3.5                                                          
+      Fixed version  : 2.3.5                                                           
+      CVSS Score     : 6.8                                                             
+      CVSS Vector    : CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N 
     
-    ✗ HIGH CVE-2026-97031 — GoLang
-      Advisory: GO-2026-6607
-      https://scout.docker.com/v/CVE-2026-97031?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+    ✗ MEDIUM CVE-2026-95838 — GitHub [Uncontrolled Resource Consumption]
+      Advisory: GHSA-rp3h-jf77-q9p4
+      https://scout.docker.com/v/CVE-2026-95838?s=github&n=v2&ns=github.com%2Fcontainerd%2Fcontainerd&t=golang&vr=%3E%3D2.3.0%2C%3C2.3.5
+      Affected range : >=2.3.0                                                         
+                     : <2.3.5                                                          
+      Fixed version  : 2.3.5                                                           
+      CVSS Score     : 4.6                                                             
+      CVSS Vector    : CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:A/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N 
     
-    ✗ HIGH CVE-2026-94440 — GoLang
-      Advisory: GO-2026-6608
-      https://scout.docker.com/v/CVE-2026-94440?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+
+   0C     1H     1M     0L  golang.org/x/net 0.60.0
+pkg:golang/golang.org/x/net@0.60.0
+
+    ✗ HIGH CVE-2026-78661 — GoLang
+      Advisory: GO-2026-6860
+      https://scout.docker.com/v/CVE-2026-78661?s=golang&n=net&ns=golang.org%2Fx&t=golang&vr=%3C0.62.0
+      Affected range : <0.62.0 
+      Fixed version  : 0.62.0  
     
-    ✗ HIGH CVE-2026-94439 — GoLang
-      Advisory: GO-2026-6613
-      https://scout.docker.com/v/CVE-2026-94439?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+    ✗ MEDIUM CVE-2026-97045 — GoLang
+      Advisory: GO-2026-6866
+      https://scout.docker.com/v/CVE-2026-97045?s=golang&n=net&ns=golang.org%2Fx&t=golang&vr=%3C0.62.0
+      Affected range : <0.62.0 
+      Fixed version  : 0.62.0  
     
-    ✗ HIGH CVE-2026-78669 — GoLang
-      Advisory: GO-2026-6611
-      https://scout.docker.com/v/CVE-2026-78669?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+
+   0C     1H     0M     0L     1?  github.com/blakesmith/ar 0.0.0-20190502131153-809d4375e1fb
+pkg:golang/github.com/blakesmith/ar@0.0.0-20190502131153-809d4375e1fb
+
+    ✗ HIGH GHSA-8r27-mm5g-38ww — GitHub [Improper Validation of Array Index]
+      Advisory: GHSA-8r27-mm5g-38ww
+      https://scout.docker.com/v/GHSA-8r27-mm5g-38ww?s=github&n=ar&ns=github.com%2Fblakesmith&t=golang&vr=%3C%3D0.0.0-20190502131153-809d4375e1fb3-809d4375e1fb
+      Affected range : <=0.0.0-20190502131153-809d4375e1fb3-809d4375e1fb 
+      Fixed version  : not fixed                                         
+      CVSS Score     : 7.5                                               
+      CVSS Vector    : CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H      
     
-    ✗ HIGH CVE-2026-78667 — GoLang
-      Advisory: GO-2026-6609
-      https://scout.docker.com/v/CVE-2026-78667?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+    ✗ UNSPECIFIED GO-2026-6905 — GoLang
+      Advisory: GO-2026-6905
+      https://scout.docker.com/v/GO-2026-6905?s=golang&n=ar&ns=github.com%2Fblakesmith&t=golang&vr=%3E%3D0
+      Affected range : >=0       
+      Fixed version  : not fixed 
     
-    ✗ HIGH CVE-2026-78660 — GoLang
-      Advisory: GO-2026-6610
-      https://scout.docker.com/v/CVE-2026-78660?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+
+   0C     1H     0M     0L  github.com/klauspost/compress 1.18.7
+pkg:golang/github.com/klauspost/compress@1.18.7
+
+    ✗ HIGH CVE-2026-116591 — GoLang
+      Advisory: GO-2026-6865
+      https://scout.docker.com/v/CVE-2026-116591?s=golang&n=compress&ns=github.com%2Fklauspost&t=golang&vr=%3C1.20.2
+      Affected range : <1.20.2 
+      Fixed version  : 1.20.2  
     
-    ✗ HIGH CVE-2026-78659 — GoLang
-      Advisory: GO-2026-6603
-      https://scout.docker.com/v/CVE-2026-78659?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+
+   0C     1H     0M     0L  github.com/docker/cli 29.5.3+incompatible
+pkg:golang/github.com/docker/cli@29.5.3%2Bincompatible
+
+    ✗ HIGH CVE-2025-15558 — GoLang
+      Advisory: GO-2026-4610
+      https://scout.docker.com/v/CVE-2025-15558?s=golang&n=cli&ns=github.com%2Fdocker&t=golang&vr=%3E%3D19.03.0%2Bincompatible
+      Affected range : >=19.03.0+incompatible 
+      Fixed version  : not fixed              
     
-    ✗ HIGH CVE-2026-56866 — GoLang
-      Advisory: GO-2026-6605
-      https://scout.docker.com/v/CVE-2026-56866?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+
+   0C     0H     2M     0L     2?  github.com/go-chi/chi/v5 5.2.5
+pkg:golang/github.com/go-chi/chi/v5@5.2.5
+
+    ✗ MEDIUM GHSA-3fxj-6jh8-hvhx — GitHub [Authentication Bypass by Spoofing]
+      Advisory: GHSA-3fxj-6jh8-hvhx
+      https://scout.docker.com/v/GHSA-3fxj-6jh8-hvhx?s=github&n=v5&ns=github.com%2Fgo-chi%2Fchi&t=golang&vr=%3E%3D5.2.1%2C%3C5.3.0
+      Affected range : >=5.2.1                                                         
+                     : <5.3.0                                                          
+      Fixed version  : 5.3.0                                                           
+      CVSS Score     : 6.9                                                             
+      CVSS Vector    : CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N 
     
-    ✗ MEDIUM CVE-2026-111943 — GoLang
-      Advisory: GO-2026-6809
-      https://scout.docker.com/v/CVE-2026-111943?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.3
-      Affected range : >=1.27.0-0 
-                     : <1.27.3    
-      Fixed version  : 1.27.3     
+    ✗ MEDIUM CVE-2026-114437 — GitHub [Insufficient Verification of Data Authenticity]
+      Advisory: GHSA-j6qf-3m9c-vwj3
+      https://scout.docker.com/v/CVE-2026-114437?s=github&n=v5&ns=github.com%2Fgo-chi%2Fchi&t=golang&vr=%3C%3D5.3.2
+      Affected range : <=5.3.2                                      
+      Fixed version  : 5.4.0                                        
+      CVSS Score     : 4.8                                          
+      CVSS Vector    : CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N 
     
-    ✗ MEDIUM CVE-2026-97030 — GoLang
-      Advisory: GO-2026-6600
-      https://scout.docker.com/v/CVE-2026-97030?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+    ✗ UNSPECIFIED GHSA-rjr7-jggh-pgcp — GoLang
+      Advisory: GO-2026-5777
+      https://scout.docker.com/v/GHSA-rjr7-jggh-pgcp?s=golang&n=v5&ns=github.com%2Fgo-chi%2Fchi&t=golang&vr=%3C5.3.0
+      Affected range : <5.3.0 
+      Fixed version  : 5.3.0  
     
-    ✗ MEDIUM CVE-2026-94448 — GoLang
-      Advisory: GO-2026-6599
-      https://scout.docker.com/v/CVE-2026-94448?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.2
-      Affected range : >=1.27.0-0 
-                     : <1.27.2    
-      Fixed version  : 1.27.2     
+    ✗ UNSPECIFIED GHSA-9g5q-2w5x-hmxf — GoLang
+      Advisory: GO-2026-5775
+      https://scout.docker.com/v/GHSA-9g5q-2w5x-hmxf?s=golang&n=v5&ns=github.com%2Fgo-chi%2Fchi&t=golang&vr=%3C5.3.0
+      Affected range : <5.3.0 
+      Fixed version  : 5.3.0  
     
+
+   0C     0H     1M     1L  go.opentelemetry.io/otel/sdk 1.44.0
+pkg:golang/go.opentelemetry.io/otel/sdk@1.44.0
+
+    ✗ MEDIUM CVE-2026-128085 — GitHub [Incorrect Calculation of Multi-Byte String Length]
+      Advisory: GHSA-q7gw-24fr-5p69
+      https://scout.docker.com/v/CVE-2026-128085?s=github&n=sdk&ns=go.opentelemetry.io%2Fotel&t=golang&vr=%3E%3D1.33.0%2C%3C1.47.0
+      Affected range : >=1.33.0                                     
+                     : <1.47.0                                      
+      Fixed version  : 1.47.0                                       
+      CVSS Score     : 5.3                                          
+      CVSS Vector    : CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L 
+    
+    ✗ LOW CVE-2026-81870 — GitHub [Exposure of Sensitive Information to an Unauthorized Actor]
+      Advisory: GHSA-8wmf-6v46-5gfg
+      https://scout.docker.com/v/CVE-2026-81870?s=github&n=sdk&ns=go.opentelemetry.io%2Fotel&t=golang&vr=%3E%3D1.5.0%2C%3C%3D1.44.0
+      Affected range : >=1.5.0                                                         
+                     : <=1.44.0                                                        
+      Fixed version  : 1.45.0                                                          
+      CVSS Score     : 2.0                                                             
+      CVSS Vector    : CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N 
+    
+
+   0C     0H     1M     1L  github.com/moby/buildkit 0.30.0
+pkg:golang/github.com/moby/buildkit@0.30.0
+
+    ✗ MEDIUM CVE-2026-61711 — GitHub [Improper Input Validation]
+      Advisory: GHSA-7236-3392-c5c6
+      https://scout.docker.com/v/CVE-2026-61711?s=github&n=buildkit&ns=github.com%2Fmoby&t=golang&vr=%3C%3D0.31.0
+      Affected range : <=0.31.0                                                        
+      Fixed version  : 0.31.1                                                          
+      CVSS Score     : 5.3                                                             
+      CVSS Vector    : CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N 
+    
+    ✗ LOW CVE-2026-61712 — GitHub [Allocation of Resources Without Limits or Throttling]
+      Advisory: GHSA-72x6-4j93-7w86
+      https://scout.docker.com/v/CVE-2026-61712?s=github&n=buildkit&ns=github.com%2Fmoby&t=golang&vr=%3C%3D0.31.0
+      Affected range : <=0.31.0                                                        
+      Fixed version  : 0.31.1                                                          
+      CVSS Score     : 2.3                                                             
+      CVSS Vector    : CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N 
+    
+
+   0C     0H     1M     1L  github.com/sigstore/sigstore-go 1.1.4
+pkg:golang/github.com/sigstore/sigstore-go@1.1.4
+
+    ✗ MEDIUM CVE-2026-49834 — GitHub [Insufficient Verification of Data Authenticity]
+      Advisory: GHSA-9vcr-p3rj-q5q6
+      https://scout.docker.com/v/CVE-2026-49834?s=github&n=sigstore-go&ns=github.com%2Fsigstore&t=golang&vr=%3C%3D1.1.4
+      Affected range : <=1.1.4                                      
+      Fixed version  : 1.2.0                                        
+      CVSS Score     : 5.9                                          
+      CVSS Vector    : CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N 
+    
+    ✗ LOW CVE-2026-54787 — GitHub [Use of a Key Past its Expiration Date]
+      Advisory: GHSA-wqqc-jjcq-vfxm
+      https://scout.docker.com/v/CVE-2026-54787?s=github&n=sigstore-go&ns=github.com%2Fsigstore&t=golang&vr=%3C%3D1.2.0
+      Affected range : <=1.2.0                                      
+      Fixed version  : 1.2.1                                        
+      CVSS Score     : 3.1                                          
+      CVSS Vector    : CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:L/A:N 
+    
+
+   0C     0H     1M     0L  stdlib 1.26.10
+pkg:golang/stdlib@1.26.10
+
     ✗ MEDIUM CVE-2026-97054 — GoLang
       Advisory: GO-2026-6859
-      https://scout.docker.com/v/CVE-2026-97054?s=golang&n=stdlib&t=golang&vr=%3E%3D1.27.0-0%2C%3C1.27.4
-      Affected range : >=1.27.0-0 
-                     : <1.27.4    
-      Fixed version  : 1.27.4     
+      https://scout.docker.com/v/CVE-2026-97054?s=golang&n=stdlib&t=golang&vr=%3C1.26.11
+      Affected range : <1.26.11 
+      Fixed version  : 1.26.11  
+    
+
+   0C     0H     1M     0L  go.opentelemetry.io/otel 1.44.0
+pkg:golang/go.opentelemetry.io/otel@1.44.0
+
+    ✗ MEDIUM CVE-2026-128086 — GoLang
+      Advisory: GO-2026-6975
+      https://scout.docker.com/v/CVE-2026-128086?s=golang&n=otel&ns=go.opentelemetry.io&t=golang&vr=%3E%3D1.0.0-RC1%2C%3C1.47.0
+      Affected range : >=1.0.0-RC1 
+                     : <1.47.0     
+      Fixed version  : 1.47.0      
+    
+
+   0C     0H     1M     0L  github.com/sigstore/cosign/v2 2.6.2
+pkg:golang/github.com/sigstore/cosign/v2@2.6.2
+
+    ✗ MEDIUM CVE-2026-39395 — GitHub [Improper Check for Unusual or Exceptional Conditions]
+      Advisory: GHSA-w6c6-c85g-mmv6
+      https://scout.docker.com/v/CVE-2026-39395?s=github&n=v2&ns=github.com%2Fsigstore%2Fcosign&t=golang&vr=%3C2.6.3
+      Affected range : <2.6.3                                       
+      Fixed version  : 2.6.3                                        
+      CVSS Score     : 4.3                                          
+      CVSS Vector    : CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N 
+    
+
+   0C     0H     1M     0L  github.com/moby/sys/user 0.4.0
+pkg:golang/github.com/moby/sys/user@0.4.0
+
+    ✗ MEDIUM CVE-2026-61801 — GitHub [Uncontrolled Resource Consumption]
+      Advisory: GHSA-mjcv-p78q-w5fw
+      https://scout.docker.com/v/CVE-2026-61801?s=github&n=user&ns=github.com%2Fmoby%2Fsys&t=golang&vr=%3C%3D0.4.0
+      Affected range : <=0.4.0                                      
+      Fixed version  : 0.4.1                                        
+      CVSS Score     : 5.5                                          
+      CVSS Vector    : CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H 
+    
+
+   0C     0H     1M     0L  github.com/yuin/goldmark 1.7.13
+pkg:golang/github.com/yuin/goldmark@1.7.13
+
+    ✗ MEDIUM CVE-2026-5160 — GoLang
+      Advisory: GO-2026-5320
+      https://scout.docker.com/v/CVE-2026-5160?s=golang&n=goldmark&ns=github.com%2Fyuin&t=golang&vr=%3C1.7.17
+      Affected range : <1.7.17 
+      Fixed version  : 1.7.17  
+    
+
+   0C     0H     1M     0L  go.opentelemetry.io/otel/trace 1.44.0
+pkg:golang/go.opentelemetry.io/otel/trace@1.44.0
+
+    ✗ MEDIUM CVE-2026-128085 — GitHub [Incorrect Calculation of Multi-Byte String Length]
+      Advisory: GHSA-q7gw-24fr-5p69
+      https://scout.docker.com/v/CVE-2026-128085?s=github&n=trace&ns=go.opentelemetry.io%2Fotel&t=golang&vr=%3E%3D1.35.0%2C%3C1.47.0
+      Affected range : >=1.35.0                                     
+                     : <1.47.0                                      
+      Fixed version  : 1.47.0                                       
+      CVSS Score     : 5.3                                          
+      CVSS Vector    : CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L 
+    
+
+   0C     0H     1M     0L  stdlib 1.26.10-X:jsonv2
+pkg:golang/stdlib@1.26.10-X%3Ajsonv2
+
+    ✗ MEDIUM CVE-2026-97054 — GoLang
+      Advisory: GO-2026-6859
+      https://scout.docker.com/v/CVE-2026-97054?s=golang&n=stdlib&t=golang&vr=%3C1.26.11
+      Affected range : <1.26.11 
+      Fixed version  : 1.26.11  
     
 
    0C     0H     1M     0L  stdlib 1.27.3
@@ -143,12 +303,70 @@ pkg:golang/stdlib@1.27.3
       Fixed version  : 1.27.4     
     
 
+   0C     0H     0M     1L  go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc 1.43.0
+pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@1.43.0
 
-16 vulnerabilities found in 2 packages
-  CRITICAL  2 
-  HIGH      9 
-  MEDIUM    5 
-  LOW       0 
+    ✗ LOW CVE-2026-81870 — GitHub [Exposure of Sensitive Information to an Unauthorized Actor]
+      Advisory: GHSA-8wmf-6v46-5gfg
+      https://scout.docker.com/v/CVE-2026-81870?s=github&n=otlptracegrpc&ns=go.opentelemetry.io%2Fotel%2Fexporters%2Fotlp%2Fotlptrace&t=golang&vr=%3E%3D1.5.0%2C%3C%3D1.44.0
+      Affected range : >=1.5.0                                                         
+                     : <=1.44.0                                                        
+      Fixed version  : 1.45.0                                                          
+      CVSS Score     : 2.0                                                             
+      CVSS Vector    : CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N 
+    
+
+   0C     0H     0M     1L  go.opentelemetry.io/otel/exporters/otlp/otlptrace 1.43.0
+pkg:golang/go.opentelemetry.io/otel/exporters/otlp/otlptrace@1.43.0
+
+    ✗ LOW CVE-2026-81870 — GitHub [Exposure of Sensitive Information to an Unauthorized Actor]
+      Advisory: GHSA-8wmf-6v46-5gfg
+      https://scout.docker.com/v/CVE-2026-81870?s=github&n=otlptrace&ns=go.opentelemetry.io%2Fotel%2Fexporters%2Fotlp&t=golang&vr=%3E%3D1.5.0%2C%3C%3D1.44.0
+      Affected range : >=1.5.0                                                         
+                     : <=1.44.0                                                        
+      Fixed version  : 1.45.0                                                          
+      CVSS Score     : 2.0                                                             
+      CVSS Vector    : CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N 
+    
+
+   0C     0H     0M     0L     1?  github.com/gorilla/websocket 1.5.3
+pkg:golang/github.com/gorilla/websocket@1.5.3
+
+    ✗ UNSPECIFIED GHSA-w67g-5rqw-f597 — GoLang
+      Advisory: GO-2026-6278
+      https://scout.docker.com/v/GHSA-w67g-5rqw-f597?s=golang&n=websocket&ns=github.com%2Fgorilla&t=golang&vr=%3E%3D1.5.3%2C%3C1.5.4-0.20240701034025-d67f41855da4
+      Affected range : >=1.5.3                              
+                     : <1.5.4-0.20240701034025-d67f41855da4 
+      Fixed version  : 1.5.4-0.20240701034025-d67f41855da4  
+    
+
+   0C     0H     0M     0L     1?  golang.org/x/crypto 0.57.0
+pkg:golang/golang.org/x/crypto@0.57.0
+
+    ✗ UNSPECIFIED GO-2026-5932 — GoLang
+      Advisory: GO-2026-5932
+      https://scout.docker.com/v/GO-2026-5932?s=golang&n=crypto&ns=golang.org%2Fx&t=golang&vr=%3C0.58.1-0.20261009181718-2f1f834330b2
+      Affected range : <0.58.1-0.20261009181718-2f1f834330b2 
+      Fixed version  : 0.58.1-0.20261009181718-2f1f834330b2  
+    
+
+   0C     0H     0M     0L     1?  github.com/chrismellard/docker-credential-acr-env 0.0.0-20230304212654-82a0ddb27589
+pkg:golang/github.com/chrismellard/docker-credential-acr-env@0.0.0-20230304212654-82a0ddb27589
+
+    ✗ UNSPECIFIED GO-2026-6225 — GoLang
+      Advisory: GO-2026-6225
+      https://scout.docker.com/v/GO-2026-6225?s=golang&n=docker-credential-acr-env&ns=github.com%2Fchrismellard&t=golang&vr=%3E%3D0
+      Affected range : >=0       
+      Fixed version  : not fixed 
+    
+
+
+33 vulnerabilities found in 22 packages
+  CRITICAL     0  
+  HIGH         5  
+  MEDIUM       17 
+  LOW          5  
+  UNSPECIFIED  6  
 
 
 What's next:

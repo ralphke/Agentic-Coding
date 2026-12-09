@@ -17,6 +17,7 @@ apt-get install -y --no-install-recommends \
 
 # Ensure rsync is upgraded to the latest patched package to address CVE-2026-29518 and CVE-2026-43618.
 apt-get install -y --only-upgrade rsync
+apt-get upgrade -y
 
 echo "[workshop-tools] Installing Trivy..."
 wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key \
@@ -25,7 +26,8 @@ echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.
   > /etc/apt/sources.list.d/trivy.list
 apt-get update
 apt-get install -y --no-install-recommends trivy
-rm -rf /var/lib/apt/lists/*
+apt-get clean
+rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 INSTALL_DAB="${FEATURE_WORKSHOP_TOOLS_INSTALLDAB:-${FEATURE_WORKSHOP_TOOLS_INSTALL_DAB:-true}}"
 INSTALL_ASPIRE="${FEATURE_WORKSHOP_TOOLS_INSTALLASPIRE:-${FEATURE_WORKSHOP_TOOLS_INSTALL_ASPIRE:-true}}"
