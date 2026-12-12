@@ -8,6 +8,7 @@
 #   use-local           Switch devcontainer.json to build from Dockerfile
 #   use-prebuilt        Switch devcontainer.json to pull from GHCR
 #   use-wslc            Switch to the Docker-free WSL container configuration
+#   setup-wsl           Install the workshop toolchain directly in Ubuntu WSL
 
 set -e
 
@@ -122,6 +123,16 @@ use_wslc() {
   echo "  Set VS Code's Dev Containers: Docker Path to wslc and rebuild the container."
 }
 
+setup_wsl() {
+  local setup_script=".devcontainer/setup-wsl.sh"
+  if [ ! -f "$setup_script" ]; then
+    echo "✗ $setup_script not found" >&2
+    exit 1
+  fi
+  echo "Installing the workshop toolchain directly in Ubuntu..."
+  bash "$setup_script"
+}
+
 show_usage() {
   cat << EOF
 devcontainer-workflow.sh - Manage devcontainer image lifecycle
@@ -135,6 +146,7 @@ Commands:
   use-local           Switch to building from local Dockerfile
   use-prebuilt        Switch to pulling pre-built image from GHCR
   use-wslc            Switch to the Docker-free WSL container configuration
+  setup-wsl           Install the workshop toolchain directly in Ubuntu WSL
 
 Set DEVCONTAINER_ENGINE=wslc to build and push with wslc instead of Docker.
 The image stores and registry credentials of Docker and wslc are separate.
@@ -149,6 +161,7 @@ Examples:
   ./devcontainer-workflow.sh build latest
   ./devcontainer-workflow.sh build-and-push v1.0
   ./devcontainer-workflow.sh use-prebuilt
+  ./devcontainer-workflow.sh setup-wsl
 
 Workflow:
   1. First setup: ./devcontainer-workflow.sh use-local
@@ -181,6 +194,9 @@ case "${1}" in
     ;;
   use-wslc)
     use_wslc
+    ;;
+  setup-wsl)
+    setup_wsl
     ;;
   *)
     show_usage

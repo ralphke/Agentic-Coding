@@ -2,6 +2,7 @@
 resources/vibecoding/_fix_ocr.py
 # Python virtual environment
 .venv
+.venv-linux
 .env*
 build/*.pptx
 vscode-server.tar.gz

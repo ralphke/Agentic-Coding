@@ -36,6 +36,32 @@ This document describes the target runtimes, participant device matrix, and how 
 
 The Docker and Codespaces paths use `.devcontainer/devcontainer.json`. The optional Windows WSL container template uses the same workshop features without the Docker socket.
 
+## Choosing an environment
+
+Choose based on how much isolation, reproducibility, and machine-wide tool
+sharing you need.
+
+| Environment | Best for | Disk and isolation | How to start |
+|-------------|----------|--------------------|--------------|
+| Docker devcontainer | The default local and cross-platform workflow | Separate image and container layers; isolated from host tools | Open the repository and choose **Dev Containers: Reopen in Container** |
+| Native Ubuntu WSL | Reusing SDKs and CLIs across repositories with little container overhead | Tools are shared WSL-wide; only Python dependencies in `.venv-linux` are repository-local | Run `bash .devcontainer/devcontainer-workflow.sh setup-wsl` |
+| WSL container (`wslc`) | Windows users who want devcontainer isolation without Docker Desktop | Separate WSL container; no host Docker socket by default | Run `bash .devcontainer/devcontainer-workflow.sh use-wslc`, then rebuild |
+| GitHub Codespaces | A ready-to-use cloud environment without local setup | Repository-specific cloud container with normal Codespaces storage | Choose **Code → Codespaces → Create codespace** |
+| Azure Ubuntu VM | A persistent remote Linux workstation | VM disk is shared across its repositories; no container image unless used by a project | Provision the VM, clone the repository, and run the `setup-wsl` workflow |
+
+For a personal Windows development machine, native Ubuntu WSL is usually the
+simplest choice when shared tool versions are acceptable. Prefer a
+devcontainer or WSL container when exact reproducibility and isolation between
+repositories matter more than avoiding a container image. Native installation
+normally uses less disk than a separate container because repository tools can
+share the same installed runtimes, but the actual difference depends on whether
+the machine already contains reusable container layers.
+
+All container paths still need a separate Docker-compatible daemon for
+workloads that launch sidecars. The default Docker devcontainer and Codespaces
+configuration provide this integration; the WSL container configuration does
+not.
+
 ---
 
 ## Quick start: devcontainer (recommended for Mac and Windows 11)
@@ -76,11 +102,51 @@ The Docker and Codespaces paths use `.devcontainer/devcontainer.json`. The optio
 
 The WSL configuration does not mount a Docker socket. Docker CLI/Scout, Compose, Testcontainers and Aspire workloads that launch container sidecars require a separate Docker-compatible runtime; they are not provided by `wslc` inside the devcontainer. Other workshop features and post-create setup remain available. See [the workflow guide](../.devcontainer/WORKFLOW.md) for building and pushing images with `wslc`.
 
+### Direct Ubuntu/WSL setup
+
+To install the workshop toolchain directly in an Ubuntu WSL distribution, run:
+
+```bash
+bash .devcontainer/devcontainer-workflow.sh setup-wsl
+```
+
+The idempotent bootstrap installs the runtimes and CLI tools declared by the
+devcontainer, then runs [post-create.sh](../.devcontainer/post-create.sh) to
+create `.venv-linux`. The requirements file installs `pytest` in that
+repository-local environment. Docker CLI, Buildx, Compose, and Scout are
+installed, but a Docker-compatible daemon must still be supplied separately,
+such as Docker Desktop with WSL integration enabled.
+
+The system prerequisites include ICU so .NET-based commands such as Data API
+Builder can initialize globalization support on minimal Ubuntu installations.
+The setup also persists `DOTNET_ROOT=$HOME/.dotnet` because native DAB tool
+hosts require it to locate the user-installed .NET runtime.
+
+When `code` is available in the WSL shell, install the matching VS Code
+extensions as part of setup with:
+
+```bash
+INSTALL_VSCODE_EXTENSIONS=1 bash .devcontainer/devcontainer-workflow.sh setup-wsl
+```
+
+Afterward, open a new terminal, activate the Python environment, and verify:
+
+```bash
+source .venv-linux/bin/activate
+python3.14 --version
+python -m pytest --version
+dotnet --list-sdks
+dab --version
+openspec --version
+docker version
+```
+
 ### Python interpreter note
 
 This workspace uses different Python environments depending on how it starts, but **both use Python 3.14.x** for consistency:
 
 - **Dev container startup**: Uses `.venv-linux/bin/python` (Python 3.14, installed via devcontainer feature)
+- **Native Ubuntu/WSL startup**: Uses `.venv-linux/bin/python` (Python 3.14, installed through the setup workflow)
 - **Direct Windows startup**: Uses `.venv/Scripts/python.exe` (Python 3.14, managed by Windows)
 
 That split keeps the right interpreter selected without needing to change settings manually when switching between Linux and Windows, while maintaining version parity across both paths.
@@ -122,6 +188,49 @@ Notes:
 > **Port forwarding in Codespaces:** The Aspire dashboard (18888) is forwarded automatically. Access it from the **Ports** tab in the VS Code web interface or the notification that appears in the terminal.
 >
 > **Mount behavior in Codespaces:** use the default `.devcontainer/devcontainer.json`. Do not use `.devcontainer/devcontainer.local.json` because it expects a local host path variable.
+
+---
+
+## Running the workshop on Azure
+
+For an interactive cloud workstation, recreate the environment on an Ubuntu
+Azure VM rather than exporting the complete WSL filesystem:
+
+1. Provision an Ubuntu VM with enough disk for the repository, SDKs, and any
+   Docker images or build outputs you expect to use.
+2. Connect to the VM with SSH and configure GitHub authentication.
+3. WSL does not need to be installed on the Azure VM. The VM is already a
+   native Linux environment.
+4. Clone this repository and install the same user-level toolchain:
+
+   ```bash
+   git clone https://github.com/ralphke/Agentic-Coding.git
+   cd Agentic-Coding
+   bash .devcontainer/devcontainer-workflow.sh setup-wsl
+   ```
+
+5. Authenticate the required CLIs and reopen the shell:
+
+   ```bash
+   gh auth login
+   az login
+   copilot login
+   source .venv-linux/bin/activate
+   ```
+
+The workflow option retains the name `setup-wsl` for consistency with its
+original use case, but the installer supports Ubuntu Linux generally, including
+Ubuntu on WSL and an Azure VM.
+
+If a full WSL backup is needed, `wsl --export` can archive the distribution from
+Windows, but that archive is intended for restoration into WSL with
+`wsl --import`; it is not a bootable Azure VM disk. For Azure migration, prefer
+Git for source, a secret manager for credentials, and a freshly provisioned
+Ubuntu VM or Dev Box.
+
+Use an Azure Dev Box instead when the developer needs a managed Windows
+workstation with a local WSL distribution. Use an Azure Ubuntu VM when a
+headless or VS Code Remote-SSH Linux workstation is sufficient.
 
 ---
 

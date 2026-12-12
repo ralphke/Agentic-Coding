@@ -5,7 +5,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tmp="$(mktemp -d)"
 cleanup() {
   rm -f "$tmp/bin/docker" "$tmp/bin/wslc" "$tmp/engine.log" \
-    "$tmp/.devcontainer/devcontainer-workflow.sh" "$tmp/.devcontainer/devcontainer.json" \
+    "$tmp/.devcontainer/devcontainer-workflow.sh" "$tmp/.devcontainer/setup-wsl.sh" "$tmp/.devcontainer/devcontainer.json" \
     "$tmp/.devcontainer/devcontainer.json.bak" "$tmp/.devcontainer/devcontainer-wslc.json"
   rmdir "$tmp/bin" "$tmp/.devcontainer" "$tmp"
 }
@@ -13,6 +13,10 @@ trap cleanup EXIT
 
 mkdir "$tmp/bin" "$tmp/.devcontainer"
 cp "$root/.devcontainer/devcontainer-workflow.sh" "$tmp/.devcontainer/"
+cat > "$tmp/.devcontainer/setup-wsl.sh" <<'EOF'
+#!/usr/bin/env bash
+printf 'setup-wsl\n' >> "$ENGINE_LOG"
+EOF
 printf 'original\n' > "$tmp/.devcontainer/devcontainer.json"
 printf 'wsl config\n' > "$tmp/.devcontainer/devcontainer-wslc.json"
 cat > "$tmp/bin/docker" <<'EOF'
@@ -56,6 +60,15 @@ if bash "$script" use-wslc; then
 fi
 grep -Fx 'original' "$tmp/.devcontainer/devcontainer.json.bak"
 grep -Fx 'changed' "$tmp/.devcontainer/devcontainer.json"
+
+INSTALL_VSCODE_EXTENSIONS=1 bash "$script" setup-wsl
+grep -Fx 'setup-wsl' "$ENGINE_LOG"
+grep -Fq 'src/requirements-dev.txt' "$root/.devcontainer/post-create.sh"
+grep -Fq 'pytest>=7.0.0' "$root/src/requirements-dev.txt"
+grep -Fq 'libicu-dev' "$root/.devcontainer/setup-wsl.sh"
+grep -Fq '"$HOME/.dotnet/dotnet" --info' "$root/.devcontainer/setup-wsl.sh"
+grep -Fq 'export DOTNET_ROOT="$HOME/.dotnet"' "$root/.devcontainer/setup-wsl.sh"
+grep -Fq 'dab --version >/dev/null 2>&1' "$root/.devcontainer/setup-wsl.sh"
 
 grep -Eq '^FROM .+@sha256:[0-9a-f]{64}$' "$root/.devcontainer/Dockerfile"
 grep -Fq 'apt-get upgrade -y' "$root/.devcontainer/Dockerfile"
